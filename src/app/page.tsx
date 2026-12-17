@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
+import { positionSalary, skillStep, type MarketBand, type WeightedSkill } from '@/lib/calc/marketPosition'
 
 // ============================================
 // ТИПЫ ДАННЫХ
@@ -168,29 +169,15 @@ export default function SalaryCalculator() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  // Расчёт итоговой зарплаты — в v1.0 опираемся на общероссийскую медиану.
-  // Итог округляем до 100 ₽ один раз на финальном шаге — это требование
-  // методологии (см. METHODOLOGY.md). Подскоры (медиана, salary_impact)
-  // могут лежать в JSON с любой точностью; мы делаем чистое число один раз,
-  // перед тем как показать пользователю.
-  const calculateSalary = useCallback((): number => {
-    if (!data) return 0
-    const regionData = data.regions.russia
-    let total = regionData.median_salary
-
-    Object.entries(skills).forEach(([id, level]) => {
-      if (level) {
-        const skill = data.skills.find((s) => s.id === id)
-        // Незначимая надбавка (salary_impact === null) к сумме не добавляется —
-        // не выдумываем цифру там, где данных мало (главное УТП проекта).
-        if (skill && typeof skill.levels[level].salary_impact === 'number') {
-          total += skill.levels[level].salary_impact as number
-        }
-      }
-    })
-
-    return roundToHundred(total)
-  }, [data, skills])
+  // Итог = место в вилке рынка: без навыков — старт (25-й перцентиль), все навыки на 3★ — верх (75-й).
+  // Навыки двигают по вилке пропорционально тому, как часто их требуют. См. src/lib/calc/marketPosition.ts
+  const band = (): MarketBand =>
+    data
+      ? { start: data.regions.russia.p25_salary ?? data.regions.russia.median_salary, top: data.regions.russia.p75_salary ?? data.regions.russia.median_salary }
+      : { start: 0, top: 0 }
+  const weighted = (): WeightedSkill[] => (data ? data.skills.map((s) => ({ id: s.id, frequency: s.frequency ?? 0 })) : [])
+  const calculateSalary = (): number => (data ? positionSalary(band(), weighted(), skills) : 0)
+  const stepFor = (skillId: string, level: 'basic' | 'confident' | 'expert'): number => skillStep(band(), weighted(), skillId, level)
 
   const selectedSkillsCount = Object.values(skills).filter(Boolean).length
 
@@ -380,9 +367,10 @@ export default function SalaryCalculator() {
                   </div>
                   <div className="text-xl text-gray-600 mb-1">в месяц до вычета налогов</div>
                   <div className="text-sm text-gray-500">
+                    {/* Черновики текстов — на согласование Дине */}
                     {selectedSkillsCount > 0
                       ? 'Ваша рыночная стоимость'
-                      : `на основе ${data.regions.russia.vacancy_count.toLocaleString('ru-RU')} вакансий`}
+                      : `Стартовая зарплата: столько платят в нижней четверти из ${data.regions.russia.vacancy_count.toLocaleString('ru-RU')} вакансий`}
                   </div>
                   {data.regions.russia.small_sample_note && (
                     <div className="mt-2 text-sm text-amber-600">
@@ -502,9 +490,7 @@ export default function SalaryCalculator() {
                                       {skill.levels[lvl].description}
                                     </div>
                                     <div className="text-green-400 font-medium">
-                                      {typeof skill.levels[lvl].salary_impact === 'number'
-                                        ? `+${roundToHundred(skill.levels[lvl].salary_impact as number).toLocaleString('ru-RU')} ₽ к зарплате`
-                                        : 'Надбавку уточняем — данных по этому навыку пока мало'}
+                                      {`+${stepFor(skill.id, lvl).toLocaleString('ru-RU')} ₽ к зарплате`}
                                     </div>
                                     <div className="absolute top-full left-1/2 -translate-x-1/2">
                                       <div className="border-8 border-transparent border-t-gray-900" />
@@ -518,13 +504,9 @@ export default function SalaryCalculator() {
 
                         {isSelected && selectedLevel && (
                           <div className="mt-3">
-                            {typeof skill.levels[selectedLevel].salary_impact === 'number' ? (
-                              <span className="text-green-600 font-semibold">
-                                +{roundToHundred(skill.levels[selectedLevel].salary_impact as number).toLocaleString('ru-RU')} ₽
-                              </span>
-                            ) : (
-                              <span className="text-gray-400 font-medium">—</span>
-                            )}
+                            <span className="text-green-600 font-semibold">
+                              +{stepFor(skill.id, selectedLevel).toLocaleString('ru-RU')} ₽
+                            </span>
                           </div>
                         )}
                       </div>
