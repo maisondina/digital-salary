@@ -1,0 +1,245 @@
+{
+  "profession": "Контент-маркетолог",
+  "base_salary": 119600,
+  "description": "Медианная зарплата «Контент-маркетолог» (рынок СНГ) по 14 вакансиям с зарплатой",
+  "regions": {
+    "russia": {
+      "name": "Вся Россия / СНГ",
+      "median_salary": 119600,
+      "p25_salary": 103600,
+      "p75_salary": 126800,
+      "vacancy_count": 14,
+      "remote_share": 0.5714285714285714,
+      "window_days": 30,
+      "small_sample_note": true,
+      "sufficient": true
+    }
+  },
+  "skills": [
+    {
+      "id": "ведение-соцсетей",
+      "name": "Ведение соцсетей",
+      "icon": "📱",
+      "frequency": 0.667,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Веду соцсети по готовым сценариям и публикую контент по плану.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Самостоятельно разрабатываю контент-стратегии и создаю вовлекающий контент.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Создаю уникальные форматы контента и управляю комплексными проектами в соцсетях.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "видеомонтаж",
+      "name": "Видеомонтаж",
+      "icon": "🎞️",
+      "frequency": 0.333,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Монтирую простые видеоролики для социальных сетей по готовым сценариям.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Самостоятельно создаю и монтирую видеоконтент для различных платформ.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю сложные видеопроекты и управляю процессом видеопроизводства.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "копирайтинг",
+      "name": "Копирайтинг",
+      "icon": "✍️",
+      "frequency": 0.333,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Пишу тексты для соцсетей и email-рассылок по готовым шаблонам.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Создаю контент, который привлекает аудиторию и усиливает доверие к бренду.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю стратегии контент-маркетинга, решающие бизнес-задачи через копирайтинг.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "контент-стратегия",
+      "name": "Контент-стратегия",
+      "icon": "🧭",
+      "frequency": 0.289,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Разрабатываю простые контент-стратегии для социальных сетей с поддержкой.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Самостоятельно создаю и реализую контент-стратегии для разных каналов.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю комплексные контент-стратегии, учитывая бизнес-цели и аудиторию.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "аналитика",
+      "name": "Аналитика",
+      "icon": "📊",
+      "frequency": 0.244,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Собираю и анализирую базовые метрики контентных кампаний.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Провожу анализ целевой аудитории и эффективности контента.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю стратегии аналитики для оптимизации контентных воронок.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "работа-с-ии",
+      "name": "Работа с ИИ",
+      "icon": "🤖",
+      "frequency": 0.244,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Использую ИИ для автоматизации простых задач и создания контента.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Самостоятельно применяю ИИ для оптимизации контент-стратегий и рабочих процессов.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю и внедряю ИИ-решения для сложных маркетинговых задач и роста бизнеса.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "лидогенерация",
+      "name": "Лидогенерация",
+      "icon": "🧲",
+      "frequency": 0.2,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Создаю простые воронки для привлечения заявок из соцсетей.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Разрабатываю и реализую стратегии лидогенерации для увеличения подписной базы.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Выстраиваю системный поток заявок и управляю показателями лидогенерации.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "seo",
+      "name": "SEO",
+      "icon": "🔍",
+      "frequency": 0.2,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Оптимизирую статьи для SEO, чтобы они ранжировались и привлекали трафик.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Самостоятельно провожу линкбилдинг и оптимизацию страниц товаров для SEO.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю стратегии органического роста и использую AI для SEO-оптимизации.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "воронки-продаж",
+      "name": "Воронки продаж",
+      "icon": "🫙",
+      "frequency": 0.133,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Разрабатываю простые воронки продаж для контентных проектов.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Создаю и оптимизирую воронки продаж для повышения конверсии.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю комплексные воронки продаж и управляю их эффективностью.",
+          "salary_impact": null
+        }
+      }
+    }
+  ],
+  "meta": {
+    "updated_at": "2026-06-15T04:29:53.455Z",
+    "total_vacancies": 45,
+    "money_vacancies": 14,
+    "data_source": "Hirify (копилка)",
+    "demand_window_days": 180,
+    "fx_usd_rub": 95,
+    "methodology": "v2"
+  }
+}

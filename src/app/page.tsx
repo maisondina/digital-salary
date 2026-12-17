@@ -8,18 +8,29 @@ import Link from 'next/link'
 // ============================================
 
 type SkillLevel = 'basic' | 'confident' | 'expert' | null
-type Region = 'moscow' | 'spb' | 'russia'
+
+// В v1.0 региональная детализация выключена — данные собираются по России в целом.
+// Когда снова появятся достаточные объёмы по Москве/СПб, тип расширяется обратно:
+//   type Region = 'moscow' | 'spb' | 'russia'
+// и возвращается dropdown в шапке.
 
 interface SkillLevelData {
   name: string
   description: string
-  salary_impact: number
+  /**
+   * Надбавка в ₽ за навык на этой грейдовой полосе. null — регрессия незначима
+   * (мало данных): фронт показывает «—», к сумме ничего не прибавляет. По мере
+   * накопления копилки значимых надбавок будет больше. См. METHODOLOGY.md.
+   */
+  salary_impact: number | null
 }
 
 interface SkillConfig {
   id: string
   name: string
   icon: string
+  /** Популярность: доля вакансий профессии, где навык упомянут (0..1). Опц. */
+  frequency?: number
   levels: {
     basic: SkillLevelData
     confident: SkillLevelData
@@ -30,7 +41,21 @@ interface SkillConfig {
 interface RegionConfig {
   name: string
   median_salary: number
+  /** Границы диапазона (методология v2): половина вакансий между p25 и p75 (₽). Опц. */
+  p25_salary?: number
+  p75_salary?: number
   vacancy_count: number
+  /**
+   * Доля вакансий, в которых работодатель готов на удалёнку (от 0 до 1).
+   * Опционально: если в JSON поля нет — UI просто не показывает строку.
+   */
+  remote_share?: number
+  /** Какое окно (дней) выбрано адаптивно под расчёт денег. Опц. */
+  window_days?: number | null
+  /** sampleSize < 100 → показываем пометку «выборка небольшая». Опц. */
+  small_sample_note?: boolean
+  /** Флаг достаточности выборки из витрины (методология v2). Опц. */
+  sufficient?: boolean
 }
 
 interface ProfessionData {
@@ -38,8 +63,12 @@ interface ProfessionData {
   base_salary: number
   description?: string
   regions: {
-    moscow: RegionConfig
-    spb: RegionConfig
+    // В v1.0 регионалки нет — пайплайн пишет только russia.
+    // moscow/spb оставлены опциональными как обратная совместимость со
+    // старым снимком copywriter.json (hh, май 2025) и для будущей итерации,
+    // когда вернутся региональные медианы.
+    moscow?: RegionConfig
+    spb?: RegionConfig
     russia: RegionConfig
   }
   skills: SkillConfig[]
@@ -50,21 +79,28 @@ interface ProfessionData {
   }
 }
 
-const PROFESSIONS = ['Копирайтер', 'SMM-специалист', 'Таргетолог', 'SEO-специалист']
-
-const REGION_LABELS: Record<Region, string> = {
-  moscow: 'Москва',
-  spb: 'Санкт-Петербург',
-  russia: 'Вся Россия',
-}
-
-const REGION_NAMES: Record<Region, string> = {
-  moscow: 'Москве',
-  spb: 'Санкт-Петербурге',
-  russia: 'России',
-}
+// Порядок: сначала «текстовые» (целевая ниша Дины), потом маркетинговые.
+// Когда соберём данные через Telegram+Habr — добавлять новые в этот массив
+// и в PROFESSION_FILES в src/app/api/salary/route.ts.
+const PROFESSIONS = [
+  'Копирайтер',
+  'Редактор',
+  'UX-редактор',
+  'Контент-маркетолог',
+  'Технический писатель',
+  'SMM-специалист',
+  'Таргетолог',
+  'SEO-специалист',
+]
 
 const LEVELS: Array<'basic' | 'confident' | 'expert'> = ['basic', 'confident', 'expert']
+
+// Финальное округление до 100 ₽ — главное УТП проекта: цифры должны быть чёткими,
+// а не «20 975 ₽». Применяется везде, где число выводится пользователю как зарплата.
+// См. METHODOLOGY.md → раздел про округление, и memory: digital_salary_utp_clean_numbers.
+function roundToHundred(value: number): number {
+  return Math.round(value / 100) * 100
+}
 
 // ============================================
 // КОМПОНЕНТ
@@ -72,7 +108,6 @@ const LEVELS: Array<'basic' | 'confident' | 'expert'> = ['basic', 'confident', '
 
 export default function SalaryCalculator() {
   const [profession, setProfession] = useState('Копирайтер')
-  const [region, setRegion] = useState<Region>('moscow')
   const [data, setData] = useState<ProfessionData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -83,7 +118,6 @@ export default function SalaryCalculator() {
   const [hoveredLevel, setHoveredLevel] = useState<number>(-1)
 
   const [showProfessionDropdown, setShowProfessionDropdown] = useState(false)
-  const [showRegionDropdown, setShowRegionDropdown] = useState(false)
   const headerRef = useRef<HTMLDivElement>(null)
 
   // Загрузка данных по профессии
@@ -128,42 +162,37 @@ export default function SalaryCalculator() {
       const target = e.target as Node
       if (headerRef.current && !headerRef.current.contains(target)) {
         setShowProfessionDropdown(false)
-        setShowRegionDropdown(false)
       }
     }
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  // Расчёт итоговой зарплаты
+  // Расчёт итоговой зарплаты — в v1.0 опираемся на общероссийскую медиану.
+  // Итог округляем до 100 ₽ один раз на финальном шаге — это требование
+  // методологии (см. METHODOLOGY.md). Подскоры (медиана, salary_impact)
+  // могут лежать в JSON с любой точностью; мы делаем чистое число один раз,
+  // перед тем как показать пользователю.
   const calculateSalary = useCallback((): number => {
     if (!data) return 0
-    const regionData = data.regions[region]
+    const regionData = data.regions.russia
     let total = regionData.median_salary
 
     Object.entries(skills).forEach(([id, level]) => {
       if (level) {
         const skill = data.skills.find((s) => s.id === id)
-        if (skill) {
-          total += skill.levels[level].salary_impact
+        // Незначимая надбавка (salary_impact === null) к сумме не добавляется —
+        // не выдумываем цифру там, где данных мало (главное УТП проекта).
+        if (skill && typeof skill.levels[level].salary_impact === 'number') {
+          total += skill.levels[level].salary_impact as number
         }
       }
     })
 
-    return total
-  }, [data, region, skills])
+    return roundToHundred(total)
+  }, [data, skills])
 
   const selectedSkillsCount = Object.values(skills).filter(Boolean).length
-
-  const getSubtitle = (): string => {
-    if (!data) return ''
-    const regionData = data.regions[region]
-
-    if (selectedSkillsCount > 0) {
-      return `Ваша рыночная стоимость в ${REGION_NAMES[region]}`
-    }
-    return `Медианная зарплата по профессии «${data.profession}» в ${REGION_NAMES[region]} на основе ${regionData.vacancy_count.toLocaleString('ru-RU')} вакансий`
-  }
 
   const setSkillLevel = useCallback((skillId: string, level: SkillLevel) => {
     setSkills((prev) => {
@@ -263,33 +292,20 @@ export default function SalaryCalculator() {
             <p className="text-sm text-gray-500">Калькулятор зарплат</p>
           </div>
 
-          <div className="flex gap-4 flex-wrap">
+          <div className="flex gap-4 flex-wrap items-end">
             <CustomDropdown
               label="Профессия"
               value={profession}
               options={PROFESSIONS.map((p) => ({ value: p, label: p }))}
               isOpen={showProfessionDropdown}
-              onToggle={() => {
-                setShowProfessionDropdown(!showProfessionDropdown)
-                setShowRegionDropdown(false)
-              }}
+              onToggle={() => setShowProfessionDropdown(!showProfessionDropdown)}
               onChange={(value) => setProfession(value)}
             />
-            <CustomDropdown
-              label="Местоположение"
-              value={REGION_LABELS[region]}
-              options={[
-                { value: 'moscow', label: 'Москва' },
-                { value: 'spb', label: 'Санкт-Петербург' },
-                { value: 'russia', label: 'Вся Россия' },
-              ]}
-              isOpen={showRegionDropdown}
-              onToggle={() => {
-                setShowRegionDropdown(!showRegionDropdown)
-                setShowProfessionDropdown(false)
-              }}
-              onChange={(value) => setRegion(value as Region)}
-            />
+            {/* Местоположение убрано в v1.0 — данные по России в целом.
+                Региональная детализация вернётся, когда наберём достаточные объёмы. */}
+            <div className="flex items-center gap-2 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-600">
+              <span>📍 По России</span>
+            </div>
           </div>
         </div>
       </header>
@@ -302,7 +318,7 @@ export default function SalaryCalculator() {
           </div>
         )}
 
-        {/* Состояние «нет данных по профессии» */}
+        {/* Состояние «нет данных по профессии» — файла нет, базу ещё не начали собирать */}
         {!loading && error === 'no_data' && (
           <div className="text-center py-20 max-w-xl mx-auto">
             <div className="text-5xl mb-6">📊</div>
@@ -321,8 +337,29 @@ export default function SalaryCalculator() {
           </div>
         )}
 
+        {/* Состояние «выборка слишком маленькая» — главное УТП:
+            честно говорим, что цифре доверять нельзя, а не показываем медиану по 5 вакансиям */}
+        {!loading && error === 'insufficient_data' && (
+          <div className="text-center py-20 max-w-xl mx-auto">
+            <div className="text-5xl mb-6">⏳</div>
+            <div className="text-2xl font-bold text-gray-800 mb-3">
+              Пока недостаточно данных
+            </div>
+            <div className="text-gray-600 mb-6">
+              {errorMessage} Считаем медиану только при выборке от 30 вакансий —
+              иначе цифре нельзя доверять.
+            </div>
+            <button
+              onClick={() => setProfession('Копирайтер')}
+              className="px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-colors font-medium"
+            >
+              Открыть копирайтера
+            </button>
+          </div>
+        )}
+
         {/* Состояние «другая ошибка» */}
-        {!loading && error && error !== 'no_data' && (
+        {!loading && error && error !== 'no_data' && error !== 'insufficient_data' && (
           <div className="text-center py-20 max-w-xl mx-auto">
             <div className="text-5xl mb-6">⚠️</div>
             <div className="text-2xl font-bold text-gray-800 mb-3">Что-то пошло не так</div>
@@ -333,13 +370,43 @@ export default function SalaryCalculator() {
         {/* Основной контент — калькулятор */}
         {!loading && !error && data && (
           <>
-            {/* Большая цифра зарплаты */}
-            <div className="text-center mb-16">
-              <div className="text-7xl md:text-8xl font-bold mb-4 text-gray-900">
-                {calculateSalary().toLocaleString('ru-RU')} ₽
+            {/* Шапка: слева — зарплата, справа — рамка удалёнки */}
+            <div className="mb-16">
+              <div className="flex flex-wrap items-start justify-between gap-6">
+                {/* Зарплата (выровнена по левому краю) */}
+                <div className="text-left">
+                  <div className="text-7xl md:text-8xl font-bold mb-3 text-gray-900">
+                    {calculateSalary().toLocaleString('ru-RU')} ₽
+                  </div>
+                  <div className="text-xl text-gray-600 mb-1">в месяц до вычета налогов</div>
+                  <div className="text-sm text-gray-500">
+                    {selectedSkillsCount > 0
+                      ? 'Ваша рыночная стоимость'
+                      : `на основе ${data.regions.russia.vacancy_count.toLocaleString('ru-RU')} вакансий`}
+                  </div>
+                  {data.regions.russia.small_sample_note && (
+                    <div className="mt-2 text-sm text-amber-600">
+                      Выборка небольшая — уточняем по мере накопления данных
+                    </div>
+                  )}
+                </div>
+
+                {/* Удалёнка — отдельная рамка, как карточки навыков. Показываем,
+                    только если доля > 0 (0 = данных нет/недостоверно). */}
+                {typeof data.regions.russia.remote_share === 'number' &&
+                  data.regions.russia.remote_share > 0 && (
+                    <div className="border-2 border-gray-200 rounded-xl bg-white px-6 py-4 text-center shrink-0">
+                      <div className="text-5xl md:text-6xl font-bold text-gray-900 leading-none">
+                        {Math.round(data.regions.russia.remote_share * 100)}%
+                      </div>
+                      <div className="mt-2 text-sm text-gray-500 leading-snug">
+                        работодателей
+                        <br />
+                        готовы к удалёнке
+                      </div>
+                    </div>
+                  )}
               </div>
-              <div className="text-xl text-gray-600 mb-2">в месяц до вычета налогов</div>
-              <div className="text-sm text-gray-500">{getSubtitle()}</div>
 
               {selectedSkillsCount === 0 && data.skills.length > 0 && (
                 <div className="mt-6 text-blue-600 font-medium text-lg">
@@ -375,7 +442,14 @@ export default function SalaryCalculator() {
                           onClick={() => isSelected && resetSkill(skill.id)}
                         >
                           <span className="text-3xl">{skill.icon}</span>
-                          <span className="font-semibold text-lg">{skill.name}</span>
+                          <div>
+                            <span className="font-semibold text-lg">{skill.name}</span>
+                            {typeof skill.frequency === 'number' && skill.frequency > 0 && (
+                              <div className="text-xs text-gray-400">
+                                {Math.round(skill.frequency * 100)}% вакансий требуют
+                              </div>
+                            )}
+                          </div>
                         </div>
 
                         <div className="flex gap-2">
@@ -428,7 +502,9 @@ export default function SalaryCalculator() {
                                       {skill.levels[lvl].description}
                                     </div>
                                     <div className="text-green-400 font-medium">
-                                      +{skill.levels[lvl].salary_impact.toLocaleString('ru-RU')} ₽ к зарплате
+                                      {typeof skill.levels[lvl].salary_impact === 'number'
+                                        ? `+${roundToHundred(skill.levels[lvl].salary_impact as number).toLocaleString('ru-RU')} ₽ к зарплате`
+                                        : 'Надбавку уточняем — данных по этому навыку пока мало'}
                                     </div>
                                     <div className="absolute top-full left-1/2 -translate-x-1/2">
                                       <div className="border-8 border-transparent border-t-gray-900" />
@@ -442,9 +518,13 @@ export default function SalaryCalculator() {
 
                         {isSelected && selectedLevel && (
                           <div className="mt-3">
-                            <span className="text-green-600 font-semibold">
-                              +{skill.levels[selectedLevel].salary_impact.toLocaleString('ru-RU')} ₽
-                            </span>
+                            {typeof skill.levels[selectedLevel].salary_impact === 'number' ? (
+                              <span className="text-green-600 font-semibold">
+                                +{roundToHundred(skill.levels[selectedLevel].salary_impact as number).toLocaleString('ru-RU')} ₽
+                              </span>
+                            ) : (
+                              <span className="text-gray-400 font-medium">—</span>
+                            )}
                           </div>
                         )}
                       </div>

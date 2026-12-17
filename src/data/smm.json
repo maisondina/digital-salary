@@ -1,0 +1,245 @@
+{
+  "profession": "SMM-специалист",
+  "base_salary": 105500,
+  "description": "Медианная зарплата «SMM-специалист» (рынок СНГ) по 196 вакансиям с зарплатой",
+  "regions": {
+    "russia": {
+      "name": "Вся Россия / СНГ",
+      "median_salary": 105500,
+      "p25_salary": 75000,
+      "p75_salary": 138500,
+      "vacancy_count": 196,
+      "remote_share": 0.6555023923444976,
+      "window_days": 30,
+      "small_sample_note": false,
+      "sufficient": true
+    }
+  },
+  "skills": [
+    {
+      "id": "видеомонтаж",
+      "name": "Видеомонтаж",
+      "icon": "🎞️",
+      "frequency": 0.437,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Монтирую простые видео для соцсетей с использованием базовых эффектов.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Самостоятельно создаю и монтирую видео для Instagram и TikTok.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю сложные видеопроекты с анимацией и визуальными эффектами.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "контент-стратегия",
+      "name": "Контент-стратегия",
+      "icon": "🧭",
+      "frequency": 0.345,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Разрабатываю простые контент-стратегии и планы публикаций для соцсетей.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Создаю и реализую комплексные контент-стратегии, адаптируя их под разные платформы.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю и управляю стратегиями роста и вовлеченности для сложных проектов.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "создание-контента",
+      "name": "Создание контента",
+      "icon": "🎬",
+      "frequency": 0.322,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Создаю простые посты и видео для соцсетей по готовым сценариям.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Самостоятельно генерирую идеи и создаю контент для Instagram и TikTok.",
+          "salary_impact": -32600
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю креативные концепции и управляю контент-стратегией бренда.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "работа-с-ии",
+      "name": "Работа с ИИ",
+      "icon": "🤖",
+      "frequency": 0.298,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Использую ИИ для создания простого контента и анализа его эффективности.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Создаю разнообразный контент с помощью ИИ, включая видео и анимацию.",
+          "salary_impact": 44700
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю сложные контент-стратегии с использованием ИИ для разных платформ.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "копирайтинг",
+      "name": "Копирайтинг",
+      "icon": "✍️",
+      "frequency": 0.288,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Пишу простые тексты для постов и сторис по заданной теме.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Создаю креативные и вовлекающие тексты для различных соцсетей.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю контент-стратегии и пишу тексты, повышающие вовлечённость и охваты.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "аналитика",
+      "name": "Аналитика",
+      "icon": "📊",
+      "frequency": 0.222,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Собираю и анализирую базовые метрики социальных сетей.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Провожу детальный анализ эффективности SMM-кампаний и оптимизирую их.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю аналитические стратегии для повышения эффективности SMM-активностей.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "комьюнити-менеджмент",
+      "name": "Комьюнити-менеджмент",
+      "icon": "💬",
+      "frequency": 0.12,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Участвую в обсуждениях и поддерживаю активность в соцсетях.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Разрабатываю и реализую стратегии роста и вовлеченности комьюнити.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Управляю стратегическим развитием и метриками здоровья комьюнити.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "figma",
+      "name": "Figma",
+      "icon": "🖼️",
+      "frequency": 0.093,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Создаю простые макеты карточек для соцсетей в Figma.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Разрабатываю полноценные макеты для постов и рекламных кампаний в Figma.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Создаю сложные визуальные концепции и управляю дизайном контента в Figma.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "контент-маркетинг",
+      "name": "Контент-маркетинг",
+      "icon": "📈",
+      "frequency": 0.082,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Создаю контент-планы и публикую посты в социальных сетях.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Разрабатываю стратегии контент-маркетинга и управляю их реализацией.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Анализирую эффективность контент-стратегий и оптимизирую их для достижения бизнес-целей.",
+          "salary_impact": null
+        }
+      }
+    }
+  ],
+  "meta": {
+    "updated_at": "2026-06-15T04:29:55.600Z",
+    "total_vacancies": 600,
+    "money_vacancies": 196,
+    "data_source": "Hirify (копилка)",
+    "demand_window_days": 180,
+    "fx_usd_rub": 95,
+    "methodology": "v2"
+  }
+}

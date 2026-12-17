@@ -1,0 +1,77 @@
+{
+  "profession": "Технический писатель",
+  "base_salary": 145400,
+  "description": "Медианная зарплата «Технический писатель» (рынок СНГ) по 4 вакансиям с зарплатой",
+  "regions": {
+    "russia": {
+      "name": "Вся Россия / СНГ",
+      "median_salary": 145400,
+      "p25_salary": 129400,
+      "p75_salary": 169700,
+      "vacancy_count": 4,
+      "remote_share": 0.75,
+      "window_days": 180,
+      "small_sample_note": false,
+      "sufficient": false
+    }
+  },
+  "skills": [
+    {
+      "id": "работа-с-ии",
+      "name": "Работа с ИИ",
+      "icon": "🤖",
+      "frequency": 0.2,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Использую ИИ для поиска информации и генерации текстов.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Создаю интерактивные функции документации с использованием ИИ.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю и внедряю ИИ-решения для улучшения документации и обучения.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "seo",
+      "name": "SEO",
+      "icon": "🔍",
+      "frequency": 0.067,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Оптимизирую тексты для поисковых систем с использованием ключевых слов.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Создаю структурированные и оптимизированные для SEO технические документы.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю стратегии SEO для улучшения видимости технической документации.",
+          "salary_impact": null
+        }
+      }
+    }
+  ],
+  "meta": {
+    "updated_at": "2026-06-08T12:37:19.993Z",
+    "total_vacancies": 15,
+    "money_vacancies": 4,
+    "data_source": "Hirify (копилка)",
+    "demand_window_days": 180,
+    "fx_usd_rub": 95,
+    "methodology": "v2"
+  }
+}

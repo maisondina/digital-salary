@@ -1,0 +1,197 @@
+{
+  "profession": "UX-редактор",
+  "base_salary": 0,
+  "description": "Данные по профессии «UX-редактор» ещё собираются",
+  "regions": {
+    "russia": {
+      "name": "Вся Россия / СНГ",
+      "median_salary": 0,
+      "p25_salary": 0,
+      "p75_salary": 0,
+      "vacancy_count": 0,
+      "remote_share": 0,
+      "window_days": null,
+      "small_sample_note": false,
+      "sufficient": false
+    }
+  },
+  "skills": [
+    {
+      "id": "копирайтинг",
+      "name": "Копирайтинг",
+      "icon": "✍️",
+      "frequency": 0.429,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Пишу простые тексты по брифу: посты, описания, карточки",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Пишу продающие и информационные тексты под задачу и аудиторию",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Создаю тексты под сложные продукты и кампании, задаю редполитику и тон",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "локализация",
+      "name": "Локализация",
+      "icon": "🗺️",
+      "frequency": 0.429,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Адаптирую короткие тексты под другой язык и рынок",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Локализую продукт и контент с учётом культурных особенностей",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Выстраиваю процесс локализации и держу единый стандарт качества",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "английский-язык",
+      "name": "Английский язык",
+      "icon": "🌍",
+      "frequency": 0.286,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Читаю профессиональные материалы и переписываюсь по работе",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Свободно работаю с англоязычным контентом и адаптирую его",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Создаю оригинальные тексты на английском с учётом нюансов аудитории",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "аналитика",
+      "name": "Аналитика",
+      "icon": "📊",
+      "frequency": 0.143,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Смотрю базовые метрики и читаю готовые отчёты",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Анализирую показатели, строю и проверяю гипотезы по данным",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Настраиваю аналитику и воронки, принимаю решения на данных",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "контент-стратегия",
+      "name": "Контент-стратегия",
+      "icon": "🧭",
+      "frequency": 0.143,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Понимаю, под какие цели и аудиторию делается контент",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Составляю контент-план под цели проекта и каналы продвижения",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю контент-стратегию с нуля, связываю её с бизнес-метриками",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "a-b-тесты",
+      "name": "A/B-тесты",
+      "icon": "🧪",
+      "frequency": 0.143,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Понимаю, зачем сравнивать два варианта и как читать результат",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Запускаю A/B-тесты и делаю выводы по статистике",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Строю систему экспериментов и масштабирую удачные находки",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "figma",
+      "name": "Figma",
+      "icon": "🖼️",
+      "frequency": 0.143,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Открываю макеты в Figma и вношу простые правки в текст",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Работаю с макетами в Figma: компоную, правлю, готовлю под задачи",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Свободно собираю и веду макеты в Figma в связке с дизайном",
+          "salary_impact": null
+        }
+      }
+    }
+  ],
+  "meta": {
+    "updated_at": "2026-06-08T12:36:47.640Z",
+    "total_vacancies": 7,
+    "money_vacancies": 0,
+    "data_source": "Hirify (копилка)",
+    "demand_window_days": 180,
+    "fx_usd_rub": 95,
+    "methodology": "v2"
+  }
+}

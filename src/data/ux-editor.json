@@ -1,0 +1,197 @@
+{
+  "profession": "UX-редактор",
+  "base_salary": 0,
+  "description": "Данные по профессии «UX-редактор» ещё собираются",
+  "regions": {
+    "russia": {
+      "name": "Вся Россия / СНГ",
+      "median_salary": 0,
+      "p25_salary": 0,
+      "p75_salary": 0,
+      "vacancy_count": 0,
+      "remote_share": 0,
+      "window_days": null,
+      "small_sample_note": false,
+      "sufficient": false
+    }
+  },
+  "skills": [
+    {
+      "id": "копирайтинг",
+      "name": "Копирайтинг",
+      "icon": "✍️",
+      "frequency": 0.429,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Пишу простые UX-тексты и подписи к кнопкам под руководством.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Создаю тексты для интерфейсов и уведомлений, адаптирую сложные сценарии.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю контент-стратегию и фирменный стиль текстов для продуктов.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "локализация",
+      "name": "Локализация",
+      "icon": "🗺️",
+      "frequency": 0.429,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Координирую задачи по локализации контента под руководством менеджера.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Самостоятельно локализую тексты для интерфейсов и функций приложений.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю стратегию локализации и адаптирую контент для глобальных рынков.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "английский-язык",
+      "name": "Английский язык",
+      "icon": "🌍",
+      "frequency": 0.286,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Читаю и пишу простые тексты на английском под руководством.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Самостоятельно создаю и редактирую UX-тексты на английском.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю сложные UX-тексты и координирую локализацию на английском.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "аналитика",
+      "name": "Аналитика",
+      "icon": "📊",
+      "frequency": 0.143,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Понимаю базовые метрики и использую их для аргументации решений.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Анализирую пользовательские данные для улучшения UX и достижения бизнес-целей.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю аналитические стратегии для комплексных UX-исследований и оптимизации продукта.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "контент-стратегия",
+      "name": "Контент-стратегия",
+      "icon": "🧭",
+      "frequency": 0.143,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Создаю простые контент-стратегии для небольших проектов.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Разрабатываю контент-стратегии для различных продуктов компании.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Определяю и внедряю комплексные контент-стратегии для крупных проектов.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "a-b-тесты",
+      "name": "A/B-тесты",
+      "icon": "🧪",
+      "frequency": 0.143,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Провожу простые A/B-тесты для проверки текстовых гипотез.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Самостоятельно разрабатываю и анализирую A/B-тесты для улучшения UX.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Создаю сложные A/B-тесты и стратегию их применения для оптимизации UX.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "figma",
+      "name": "Figma",
+      "icon": "🖼️",
+      "frequency": 0.143,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Создаю простые макеты интерфейсов и прототипы в Figma.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Разрабатываю детализированные прототипы и макеты интерфейсов в Figma.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Оптимизирую процессы проектирования интерфейсов в Figma для команды.",
+          "salary_impact": null
+        }
+      }
+    }
+  ],
+  "meta": {
+    "updated_at": "2026-06-15T04:29:50.136Z",
+    "total_vacancies": 7,
+    "money_vacancies": 0,
+    "data_source": "Hirify (копилка)",
+    "demand_window_days": 180,
+    "fx_usd_rub": 95,
+    "methodology": "v2"
+  }
+}

@@ -181,14 +181,15 @@ function delay(ms: number): Promise<void> {
 }
 
 function calculateSalary(from: number, to: number): number {
-  // Если указаны оба значения — берём from + (to - from) * 0.35
+  // Методология v2: точка на вакансию — СЕРЕДИНА вилки (from + to) / 2.
+  // Старые «магические» коэффициенты (0.35 для вилки, 0.7 для «только до»)
+  // убраны как необоснованное смещение. См. METHODOLOGY.md.
   if (from > 0 && to > 0) {
-    return Math.round(from + (to - from) * 0.35)
+    return Math.round((from + to) / 2)
   }
-  // Если только "от" — берём это значение
+  // Если есть только одна граница — берём её как есть, без домножения.
   if (from > 0) return from
-  // Если только "до" — берём 70% от него
-  if (to > 0) return Math.round(to * 0.7)
+  if (to > 0) return to
   return 0
 }
 

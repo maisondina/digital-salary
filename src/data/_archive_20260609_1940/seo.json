@@ -1,0 +1,245 @@
+{
+  "profession": "SEO-специалист",
+  "base_salary": 142500,
+  "description": "Медианная зарплата «SEO-специалист» (рынок СНГ) по 53 вакансиям с зарплатой",
+  "regions": {
+    "russia": {
+      "name": "Вся Россия / СНГ",
+      "median_salary": 142500,
+      "p25_salary": 95000,
+      "p75_salary": 190000,
+      "vacancy_count": 53,
+      "remote_share": 0.41509433962264153,
+      "window_days": 30,
+      "small_sample_note": true,
+      "sufficient": true
+    }
+  },
+  "skills": [
+    {
+      "id": "аналитика",
+      "name": "Аналитика",
+      "icon": "📊",
+      "frequency": 0.358,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Анализирую базовые метрики трафика и составляю простые отчёты.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Провожу комплексный анализ SEO-данных и разрабатываю стратегии улучшения.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Руководствуюсь аналитикой для масштабирования проектов и оптимизации сложных стратегий.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "работа-с-ии",
+      "name": "Работа с ИИ",
+      "icon": "🤖",
+      "frequency": 0.321,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Использую готовые нейросети для черновиков и идей, проверяю результат за ними",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Пишу точные запросы под задачу, дорабатываю и встраиваю ответы ИИ в работу",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Выстраиваю рабочие процессы с ИИ, обучаю команду, экономлю время на потоковых задачах",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "линкбилдинг",
+      "name": "Линкбилдинг",
+      "icon": "🔗",
+      "frequency": 0.173,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Создаю простые ссылки и размещаю их на проверенных площадках.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Разрабатываю и реализую комплексные стратегии линкбилдинга для улучшения позиций сайта.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Руководствуюсь сложными проектами линкбилдинга и управляю командой для достижения целей.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "английский-язык",
+      "name": "Английский язык",
+      "icon": "🌍",
+      "frequency": 0.093,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Читаю рабочие материалы и переписку, понимаю основное содержание.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Свободно читаю профессиональные материалы и веду переписку с коллегами.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Провожу переговоры и обсуждения на английском с международными партнёрами.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "контент-стратегия",
+      "name": "Контент-стратегия",
+      "icon": "🧭",
+      "frequency": 0.062,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Создаю простые контент-планы и пишу ТЗ для авторов.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Разрабатываю и внедряю контент-стратегии для улучшения SEO-показателей.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Анализирую и оптимизирую контент-стратегии для сложных и конкурентных ниш.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "контент-менеджмент",
+      "name": "Контент-менеджмент",
+      "icon": "🗂️",
+      "frequency": 0.025,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Обновляю контент на сайте по заданным шаблонам и инструкциям.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Самостоятельно управляю контентом сайта, улучшая его структуру и релевантность.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю и внедряю стратегии контент-менеджмента для повышения SEO-эффективности.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "ведение-соцсетей",
+      "name": "Ведение соцсетей",
+      "icon": "📱",
+      "frequency": 0.019,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Публикую контент в соцсетях по готовым шаблонам и инструкциям.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Самостоятельно веду соцсети, создаю и публикую контент по плану.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю стратегии ведения соцсетей для повышения SEO-эффективности.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "контент-маркетинг",
+      "name": "Контент-маркетинг",
+      "icon": "📈",
+      "frequency": 0.019,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Создаю и редактирую контент для сайтов и соцсетей по готовым шаблонам.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Разрабатываю и реализую контент-стратегии для улучшения SEO показателей.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Руководствуюсь аналитикой для создания контента, влияющего на органический трафик.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "копирайтинг",
+      "name": "Копирайтинг",
+      "icon": "✍️",
+      "frequency": 0.019,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Пишу простые SEO-тексты по заданным ключевым словам.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Создаю оптимизированные тексты, учитывая SEO-стратегию и аналитику.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю контент-стратегии для сложных SEO-проектов и международных рынков.",
+          "salary_impact": null
+        }
+      }
+    }
+  ],
+  "meta": {
+    "updated_at": "2026-06-08T12:38:20.775Z",
+    "total_vacancies": 162,
+    "money_vacancies": 53,
+    "data_source": "Hirify (копилка)",
+    "demand_window_days": 180,
+    "fx_usd_rub": 95,
+    "methodology": "v2"
+  }
+}

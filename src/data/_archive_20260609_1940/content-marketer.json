@@ -1,0 +1,245 @@
+{
+  "profession": "Контент-маркетолог",
+  "base_salary": 107500,
+  "description": "Медианная зарплата «Контент-маркетолог» (рынок СНГ) по 16 вакансиям с зарплатой",
+  "regions": {
+    "russia": {
+      "name": "Вся Россия / СНГ",
+      "median_salary": 107500,
+      "p25_salary": 50000,
+      "p75_salary": 122300,
+      "vacancy_count": 16,
+      "remote_share": 0.375,
+      "window_days": 30,
+      "small_sample_note": true,
+      "sufficient": true
+    }
+  },
+  "skills": [
+    {
+      "id": "ведение-соцсетей",
+      "name": "Ведение соцсетей",
+      "icon": "📱",
+      "frequency": 0.622,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Публикую посты по готовому плану и отвечаю на комментарии",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Веду аккаунты самостоятельно: контент-план, тексты, оформление, вовлечённость",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Строю стратегию присутствия в соцсетях, расту аудиторию и показатели, веду команду",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "видеомонтаж",
+      "name": "Видеомонтаж",
+      "icon": "🎞️",
+      "frequency": 0.351,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Монтирую короткие ролики из готовых записей по шаблону",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Монтирую видео и Reels с динамикой, субтитрами и музыкой",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Делаю видео под задачи бренда, задаю визуальный стиль и ритм",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "копирайтинг",
+      "name": "Копирайтинг",
+      "icon": "✍️",
+      "frequency": 0.351,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Пишу простые тексты по брифу: посты, описания, карточки",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Пишу продающие и информационные тексты под задачу и аудиторию",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Создаю тексты под сложные продукты и кампании, задаю редполитику и тон",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "контент-стратегия",
+      "name": "Контент-стратегия",
+      "icon": "🧭",
+      "frequency": 0.324,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Понимаю, под какие цели и аудиторию делается контент",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Составляю контент-план под цели проекта и каналы продвижения",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю контент-стратегию с нуля, связываю её с бизнес-метриками",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "работа-с-ии",
+      "name": "Работа с ИИ",
+      "icon": "🤖",
+      "frequency": 0.27,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Использую готовые нейросети для черновиков и идей, проверяю результат за ними",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Пишу точные запросы под задачу, дорабатываю и встраиваю ответы ИИ в работу",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Выстраиваю рабочие процессы с ИИ, обучаю команду, экономлю время на потоковых задачах",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "аналитика",
+      "name": "Аналитика",
+      "icon": "📊",
+      "frequency": 0.243,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Смотрю базовые метрики и читаю готовые отчёты",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Анализирую показатели, строю и проверяю гипотезы по данным",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Настраиваю аналитику и воронки, принимаю решения на данных",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "seo",
+      "name": "SEO",
+      "icon": "🔍",
+      "frequency": 0.243,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Подбираю ключевые слова и оформляю тексты под поиск",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Оптимизирую страницы и собираю семантику, слежу за позициями",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Строю SEO-стратегию сайта целиком, работаю с технической оптимизацией и ростом трафика",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "лидогенерация",
+      "name": "Лидогенерация",
+      "icon": "🧲",
+      "frequency": 0.216,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Собираю заявки через простые формы и кампании",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Настраиваю поток заявок и слежу за их стоимостью и качеством",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Строю систему лидогенерации под продажи и окупаемость",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "воронки-продаж",
+      "name": "Воронки продаж",
+      "icon": "🫙",
+      "frequency": 0.108,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Понимаю этапы пути клиента от интереса до покупки",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Собираю и веду воронку, нахожу, где теряются клиенты",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Проектирую и оптимизирую воронки под рост конверсии и выручки",
+          "salary_impact": null
+        }
+      }
+    }
+  ],
+  "meta": {
+    "updated_at": "2026-06-08T12:37:01.480Z",
+    "total_vacancies": 37,
+    "money_vacancies": 16,
+    "data_source": "Hirify (копилка)",
+    "demand_window_days": 180,
+    "fx_usd_rub": 95,
+    "methodology": "v2"
+  }
+}

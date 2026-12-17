@@ -1,130 +1,143 @@
+/**
+ * Финальный пайплайн сбора данных для калькулятора.
+ *
+ * Что делает:
+ *   1. Один раз скачивает все Telegram-каналы (`fetchAllChannels`),
+ *      прогоняет кандидаты через LLM-extractor и распределяет результаты
+ *      по 8 профессиям (профессия определяется самим extractor'ом).
+ *   2. Для каждой из 8 профессий параллельно вызывает Habr-коннектор
+ *      (там, где в PROFESSION_KEYWORDS заданы habr-keyword'ы).
+ *   3. Применяет `filterByRelevance` (пост-фильтр заголовков по
+ *      RELEVANCE_MARKERS).
+ *   4. Применяет спам-фильтр методологии (короткие тексты, MLM,
+ *      агентства, выбросы > 3 SD / < 0.3× медианы).
+ *   5. Дедуп: внутри источника по (source, sourceId), между источниками
+ *      fuzzy-match по (employer, title, city, salary). При склейке
+ *      приоритет источника: Telegram > Habr.
+ *   6. Считает: base_salary (медиана точек вилки), vacancy_count,
+ *      remote_share, top-навыки с frequency и salary_impact.
+ *   7. Округляет финальные числа до 100 ₽.
+ *   8. Пишет `src/data/<profession>.json` по схеме, которую читает
+ *      `/api/salary` и фронт.
+ *
+ * Запуск:
+ *   npm run update-data                       # все 8 профессий, все источники
+ *   npm run update-data -- Копирайтер         # только одну
+ *   npm run update-data -- --no-llm           # без вызовов OpenAI,
+ *                                               только то, что есть в кэше
+ *   npm run update-data -- --no-habr          # без Habr
+ *   npm run update-data -- --no-hcareers      # без h.careers
+ *   npm run update-data -- --no-telegram      # без Telegram
+ *
+ * Принципы (см. METHODOLOGY.md):
+ *   - точность важнее охвата: < 30 вакансий → API вернёт insufficient_data;
+ *   - свежие данные важнее объёма: Telegram-посты старше 30 дней не берём;
+ *   - чёткие выверенные цифры: округление до 100 ₽ на финальном шаге.
+ */
+
+import { loadEnvLocal } from '../lib/env'
+loadEnvLocal() // должен быть до любого кода, читающего process.env
+
 import * as fs from 'fs'
 import * as path from 'path'
+
+import { habrSource } from '../lib/sources/habr'
+import { hcareersSource } from '../lib/sources/hcareers'
+import { fetchAllChannels, type TelegramPost } from '../lib/sources/telegram'
 import {
-  analyzeProfession,
+  extractFromPost,
+  toRawVacancy,
+  type ExtractedVacancy,
+} from '../lib/extractors/telegramExtractor'
+import { flushCache, getCached, cacheSize } from '../lib/extractors/cache'
+import type { RawVacancy } from '../lib/sources/types'
+import { PROFESSION_KEYWORDS } from '../lib/sources/types'
+import { filterByRelevance } from '../lib/filters/relevance'
+import { filterSpam } from '../lib/filters/spam'
+import { dedupeCrossSource } from '../lib/dedupe'
+import {
   analyzeSkills,
-  fetchAllVacancies,
-  getRegionalSalaries,
-  ProcessedVacancy,
-  SkillAnalysis,
-  RegionalSalaries,
-} from '../lib/superjob-api'
+  baseMedianRub,
+  remoteShare,
+  roundToHundred,
+  type SkillStat,
+} from '../lib/calc'
 
 // ============================================
-// ТИПЫ
-// ============================================
-
-interface SkillLevel {
-  name: string
-  description: string
-  salary_impact: number
-}
-
-interface SkillConfig {
-  id: string
-  name: string
-  icon: string
-  levels: {
-    basic: SkillLevel
-    confident: SkillLevel
-    expert: SkillLevel
-  }
-}
-
-interface RegionConfig {
-  name: string
-  median_salary: number
-  vacancy_count: number
-}
-
-interface ProfessionData {
-  profession: string
-  base_salary: number
-  description: string
-  regions: {
-    moscow: RegionConfig
-    spb: RegionConfig
-    russia: RegionConfig
-  }
-  skills: SkillConfig[]
-  meta: {
-    updated_at: string
-    total_vacancies: number
-    data_source: string
-  }
-}
-
-// ============================================
-// КОНФИГУРАЦИЯ ПРОФЕССИЙ
+// КОНФИГ ПРОФЕССИЙ И ФАЙЛОВ
 // ============================================
 
 interface ProfessionConfig {
+  /** Канонический ключ — должен совпадать с `RawVacancy.profession` и enum'ом extractor'a. */
   name: string
-  keyword: string
+  /** Имя файла в src/data/. Совпадает с маппингом в src/app/api/salary/route.ts. */
   filename: string
+  /** Шаблон описания для пользователя (видно в UI). */
   description: (count: number) => string
 }
 
 const PROFESSIONS: ProfessionConfig[] = [
   {
     name: 'Копирайтер',
-    keyword: 'копирайтер',
     filename: 'copywriter.json',
-    description: (count) => `Медианная зарплата копирайтера в России на основе ${count} актуальных вакансий`,
+    description: (n) => `Медианная зарплата копирайтера в России на основе ${n} актуальных вакансий`,
+  },
+  {
+    name: 'Редактор',
+    filename: 'editor.json',
+    description: (n) => `Медианная зарплата редактора в России на основе ${n} актуальных вакансий`,
+  },
+  {
+    name: 'UX-редактор',
+    filename: 'ux-editor.json',
+    description: (n) => `Медианная зарплата UX-редактора в России на основе ${n} актуальных вакансий`,
+  },
+  {
+    name: 'Контент-маркетолог',
+    filename: 'content-marketer.json',
+    description: (n) => `Медианная зарплата контент-маркетолога в России на основе ${n} актуальных вакансий`,
+  },
+  {
+    name: 'Технический писатель',
+    filename: 'technical-writer.json',
+    description: (n) => `Медианная зарплата технического писателя в России на основе ${n} актуальных вакансий`,
   },
   {
     name: 'SMM-специалист',
-    keyword: 'SMM менеджер',
     filename: 'smm.json',
-    description: (count) => `Медианная зарплата SMM-специалиста в России на основе ${count} актуальных вакансий`,
+    description: (n) => `Медианная зарплата SMM-специалиста в России на основе ${n} актуальных вакансий`,
   },
   {
     name: 'Таргетолог',
-    keyword: 'таргетолог',
     filename: 'targetolog.json',
-    description: (count) => `Медианная зарплата таргетолога в России на основе ${count} актуальных вакансий`,
+    description: (n) => `Медианная зарплата таргетолога в России на основе ${n} актуальных вакансий`,
   },
   {
     name: 'SEO-специалист',
-    keyword: 'SEO специалист',
     filename: 'seo.json',
-    description: (count) => `Медианная зарплата SEO-специалиста в России на основе ${count} актуальных вакансий`,
+    description: (n) => `Медианная зарплата SEO-специалиста в России на основе ${n} актуальных вакансий`,
   },
 ]
 
 // ============================================
-// ИКОНКИ
+// СЛОВАРИ ДЛЯ ВЫВОДА
 // ============================================
+//
+// Icons + описания уровней — сейчас зашиты в код. По методологии планируется
+// раз в 3 месяца обновлять описания через LLM (см. roadmap). Пока — статика,
+// fallback генерирует общий шаблон. Если навык неизвестен — это не критично,
+// у нас есть базовое описание.
 
 const SKILL_ICONS: Record<string, string> = {
-  'seo': '🔎',
-  'smm': '📱',
-  'email': '📧',
-  'контент': '📈',
-  'ux': '✨',
-  'лендинг': '🎯',
-  'редакт': '✏️',
-  'техническ': '📋',
-  'креатив': '💡',
-  'figma': '🎨',
-  'tilda': '🌐',
-  'конструктор': '🌐',
-  'английск': '🇬🇧',
-  'аналитик': '📊',
-  'b2b': '🏢',
-  'ии': '🤖',
-  'таргет': '🎯',
-  'контекстн': '📢',
-  'яндекс': '🔍',
-  'google': '🔍',
-  'метрик': '📊',
-  'линкбилд': '🔗',
-  'семантик': '🗂️',
-  'видео': '🎬',
-  'reels': '🎬',
-  'stories': '📸',
-  'influence': '🤝',
-  'блогер': '🤝',
+  'seo': '🔎', 'smm': '📱', 'email': '📧', 'контент': '📈',
+  'ux': '✨', 'лендинг': '🎯', 'редакт': '✏️', 'техническ': '📋',
+  'креатив': '💡', 'figma': '🎨', 'tilda': '🌐', 'конструктор': '🌐',
+  'английск': '🇬🇧', 'аналитик': '📊', 'b2b': '🏢', 'ии': '🤖',
+  'таргет': '🎯', 'контекстн': '📢', 'яндекс': '🔍', 'google': '🔍',
+  'метрик': '📊', 'линкбилд': '🔗', 'семантик': '🗂️',
+  'видео': '🎬', 'reels': '🎬', 'stories': '📸',
+  'influence': '🤝', 'блогер': '🤝',
+  'markdown': '📝', 'api': '🔌', 'документ': '📑',
 }
 
 function getSkillIcon(name: string): string {
@@ -143,339 +156,484 @@ function generateSkillId(name: string): string {
     .replace(/^-|-$/g, '')
 }
 
-// ============================================
-// ОПИСАНИЯ НАВЫКОВ
-// ============================================
-
-const SKILL_DESCRIPTIONS: Record<string, { basic: string; confident: string; expert: string }> = {
-  'SEO-копирайтинг': {
-    basic: 'Знаю основы SEO, понимаю что такое ключевые слова',
-    confident: 'Пишу SEO-оптимизированные тексты, работаю с семантикой',
-    expert: 'Выстраиваю SEO-стратегию контента, анализирую конкурентов',
-  },
-  'SMM и соцсети': {
-    basic: 'Понимаю специфику текстов для соцсетей',
-    confident: 'Веду контент для соцсетей, понимаю форматы площадок',
-    expert: 'Разрабатываю SMM-стратегии, создаю вирусный контент',
-  },
-  'Email-маркетинг': {
-    basic: 'Пишу простые письма и рассылки',
-    confident: 'Создаю цепочки писем, понимаю воронки',
-    expert: 'Выстраиваю email-стратегии, работаю с сегментацией',
-  },
-  'UX-редактура': {
-    basic: 'Понимаю принципы UX-текстов',
-    confident: 'Пишу интерфейсные тексты, работаю с микрокопи',
-    expert: 'Проектирую UX-тексты в связке с дизайном и продуктом',
-  },
-  'Создание лендингов': {
-    basic: 'Понимаю структуру продающего лендинга',
-    confident: 'Пишу конверсионные тексты для лендингов',
-    expert: 'Создаю высококонверсионные лендинги с A/B-тестами',
-  },
-  'Редактура и корректура': {
-    basic: 'Вычитываю и исправляю ошибки',
-    confident: 'Редактирую тексты, улучшаю структуру и стиль',
-    expert: 'Выстраиваю редакционные процессы и стандарты',
-  },
-  'Работа с графикой': {
-    basic: 'Могу посмотреть макеты в Figma',
-    confident: 'Работаю с текстами прямо в Figma, создаю простую графику',
-    expert: 'Создаю прототипы и работаю в связке с дизайнерами',
-  },
-  'Английский язык': {
-    basic: 'Читаю и понимаю английские тексты',
-    confident: 'Пишу тексты на английском языке',
-    expert: 'Создаю нативный контент для англоязычной аудитории',
-  },
-  'Аналитика': {
-    basic: 'Понимаю базовые метрики',
-    confident: 'Анализирую эффективность контента',
-    expert: 'Принимаю решения на основе данных, строю отчёты',
-  },
-  'Техническое писательство': {
-    basic: 'Могу написать простую инструкцию или FAQ',
-    confident: 'Пишу документацию к продуктам и API',
-    expert: 'Выстраиваю системы документации с нуля',
-  },
-  'Креативный копирайтинг': {
-    basic: 'Умею писать заголовки и слоганы',
-    confident: 'Создаю концепции рекламных кампаний',
-    expert: 'Разрабатываю креативные стратегии для брендов',
-  },
-  'B2B-копирайтинг': {
-    basic: 'Понимаю специфику B2B-текстов',
-    confident: 'Пишу коммерческие предложения и презентации',
-    expert: 'Выстраиваю контент-стратегию для B2B-продаж',
-  },
-  'Контент-стратегия': {
-    basic: 'Составляю контент-планы',
-    confident: 'Разрабатываю контент-стратегии для каналов',
-    expert: 'Управляю редакцией и контент-маркетингом',
-  },
-  'Работа с ИИ': {
-    basic: 'Использую ChatGPT для рутинных задач',
-    confident: 'Пишу промпты, автоматизирую часть работы с ИИ',
-    expert: 'Интегрирую ИИ-инструменты в рабочие процессы',
-  },
-  'Работа с конструкторами сайтов': {
-    basic: 'Могу отредактировать текст на готовой странице',
-    confident: 'Самостоятельно собираю лендинги и простые сайты',
-    expert: 'Создаю сложные сайты с анимациями и интеграциями',
-  },
-  'Таргетированная реклама': {
-    basic: 'Понимаю основы таргетинга в соцсетях',
-    confident: 'Настраиваю и веду рекламные кампании в VK и TG',
-    expert: 'Оптимизирую воронки, управляю бюджетами, масштабирую кампании',
-  },
-  'Контекстная реклама': {
-    basic: 'Понимаю принципы контекстной рекламы',
-    confident: 'Настраиваю кампании в Яндекс.Директ',
-    expert: 'Управляю крупными аккаунтами, оптимизирую ROI',
-  },
-  'Видео и Reels': {
-    basic: 'Снимаю простые сторис и рилсы',
-    confident: 'Создаю вовлекающий видеоконтент для соцсетей',
-    expert: 'Выстраиваю видео-стратегию, управляю продакшеном',
-  },
-  'Работа с блогерами': {
-    basic: 'Нахожу и связываюсь с блогерами',
-    confident: 'Веду интеграции, контролирую размещения',
-    expert: 'Выстраиваю стратегию инфлюенс-маркетинга',
-  },
-  'Яндекс.Метрика и аналитика': {
-    basic: 'Понимаю базовые отчёты в Метрике',
-    confident: 'Настраиваю цели, сегменты и отчёты',
-    expert: 'Принимаю решения на основе данных, строю дашборды',
-  },
-  'Google Analytics': {
-    basic: 'Понимаю базовые отчёты в GA',
-    confident: 'Настраиваю цели, отслеживаю конверсии',
-    expert: 'Строю сложные отчёты, интегрирую с рекламными системами',
-  },
-  'Семантическое ядро': {
-    basic: 'Знаю что такое семантическое ядро',
-    confident: 'Собираю и кластеризую семантику',
-    expert: 'Выстраиваю SEO-стратегию на основе семантики',
-  },
-  'Линкбилдинг': {
-    basic: 'Понимаю роль ссылок в SEO',
-    confident: 'Веду работу по наращиванию ссылочной массы',
-    expert: 'Разрабатываю стратегию линкбилдинга',
-  },
-}
-
-function getSkillDescriptions(skillName: string): { basic: string; confident: string; expert: string } {
-  if (SKILL_DESCRIPTIONS[skillName]) {
-    return SKILL_DESCRIPTIONS[skillName]
-  }
+function getSkillDescriptions(name: string): { basic: string; confident: string; expert: string } {
   return {
-    basic: `Знаю основы ${skillName.toLowerCase()}`,
-    confident: `Уверенно работаю с ${skillName.toLowerCase()}`,
-    expert: `Эксперт в ${skillName.toLowerCase()}`,
-  }
-}
-
-function generateSkillLevels(skill: SkillAnalysis): SkillConfig['levels'] {
-  const impact = Math.max(skill.salaryImpact, 0)
-  const descriptions = getSkillDescriptions(skill.name)
-
-  return {
-    basic: {
-      name: 'Базовый',
-      description: descriptions.basic,
-      salary_impact: Math.round(impact * 0.3),
-    },
-    confident: {
-      name: 'Уверенный',
-      description: descriptions.confident,
-      salary_impact: Math.round(impact * 0.6),
-    },
-    expert: {
-      name: 'Экспертный',
-      description: descriptions.expert,
-      salary_impact: impact,
-    },
+    basic: `Знаю основы — ${name.toLowerCase()}`,
+    confident: `Уверенно работаю с навыком «${name}»`,
+    expert: `Эксперт в «${name}», использую на сложных проектах`,
   }
 }
 
 // ============================================
-// КОНВЕРТАЦИЯ В ФОРМАТ ДАННЫХ
+// ВЫХОДНОЙ ФОРМАТ JSON
 // ============================================
 
-function convertToDataFormat(
-  profConfig: ProfessionConfig,
-  allVacancies: ProcessedVacancy[],
-  skills: SkillAnalysis[],
-  regionalSalaries: RegionalSalaries,
-): ProfessionData {
-  const calculateMedian = (numbers: number[]): number => {
-    if (numbers.length === 0) return 0
-    const sorted = [...numbers].sort((a, b) => a - b)
-    const mid = Math.floor(sorted.length / 2)
-    return sorted.length % 2 !== 0 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2)
-  }
+interface SkillLevelOut {
+  name: string
+  description: string
+  salary_impact: number
+}
 
-  const baseSalary = regionalSalaries.russia?.medianSalary || calculateMedian(allVacancies.map(v => v.salary))
+interface SkillOut {
+  id: string
+  name: string
+  icon: string
+  /** Доля вакансий, где навык упомянут. Для будущей автосортировки. */
+  frequency: number
+  levels: { basic: SkillLevelOut; confident: SkillLevelOut; expert: SkillLevelOut }
+}
 
-  const regions = {
-    moscow: {
-      name: 'Москва',
-      median_salary: regionalSalaries.moscow?.medianSalary || Math.round(baseSalary * 1.3),
-      vacancy_count: regionalSalaries.moscow?.vacancyCount || 0,
-    },
-    spb: {
-      name: 'Санкт-Петербург',
-      median_salary: regionalSalaries.spb?.medianSalary || Math.round(baseSalary * 1.1),
-      vacancy_count: regionalSalaries.spb?.vacancyCount || 0,
-    },
+interface ProfessionDataOut {
+  profession: string
+  base_salary: number
+  description: string
+  regions: {
     russia: {
-      name: 'Вся Россия',
-      median_salary: baseSalary,
-      vacancy_count: regionalSalaries.russia?.vacancyCount || allVacancies.length,
-    },
+      name: 'Вся Россия'
+      median_salary: number
+      vacancy_count: number
+      /** Доля вакансий с удалёнкой (0..1). null, если данных мало. */
+      remote_share: number | null
+    }
   }
-
-  // Фильтруем навыки с положительным влиянием
-  const positiveSkills = skills.filter(s => s.salaryImpact > 0)
-
-  const skillConfigs: SkillConfig[] = positiveSkills.map(skill => ({
-    id: generateSkillId(skill.name),
-    name: skill.name,
-    icon: getSkillIcon(skill.name),
-    levels: generateSkillLevels(skill),
-  }))
-
-  return {
-    profession: profConfig.name,
-    base_salary: baseSalary,
-    description: profConfig.description(allVacancies.length),
-    regions,
-    skills: skillConfigs,
-    meta: {
-      updated_at: new Date().toISOString(),
-      total_vacancies: allVacancies.length,
-      data_source: 'SuperJob API',
-    },
+  skills: SkillOut[]
+  meta: {
+    updated_at: string
+    total_vacancies: number
+    data_source: string
+    /** Сколько кросс-источниковых дубликатов было склеено в этом прогоне. */
+    deduped: number
   }
 }
 
-// ============================================
-// ОБНОВЛЕНИЕ ОДНОЙ ПРОФЕССИИ
-// ============================================
+function buildProfessionData(
+  cfg: ProfessionConfig,
+  uniqueVacancies: RawVacancy[],
+  skills: SkillStat[],
+  dedupedCount: number,
+  sources: string[],
+): ProfessionDataOut {
+  const medianRub = baseMedianRub(uniqueVacancies)
+  const baseSalary = roundToHundred(medianRub)
+  const remote = remoteShare(uniqueVacancies)
 
-async function updateProfession(profConfig: ProfessionConfig): Promise<void> {
-  console.log('\n')
-  console.log('┌' + '─'.repeat(58) + '┐')
-  console.log(`│  📊 ${profConfig.name.padEnd(52)}│`)
-  console.log('└' + '─'.repeat(58) + '┘')
-
-  // 1. Загружаем все вакансии по России для анализа навыков
-  console.log('\n📥 Загружаем вакансии по всей России...')
-  const allVacancies = await fetchAllVacancies(profConfig.keyword)
-
-  if (allVacancies.length === 0) {
-    console.log(`⚠️  Не найдено вакансий для "${profConfig.keyword}". Пропускаем.`)
-    return
-  }
-
-  // 2. Анализируем навыки
-  console.log('\n🎯 Анализируем навыки...')
-  const skills = analyzeSkills(allVacancies)
-
-  console.log(`   Найдено навыков с данными: ${skills.length}`)
-  skills.forEach((s, i) => {
-    const sign = s.salaryImpact >= 0 ? '+' : ''
-    console.log(`   ${i + 1}. ${s.name}: ${sign}${s.salaryImpact.toLocaleString('ru-RU')} ₽ (${s.count} вакансий)`)
+  const skillsOut: SkillOut[] = skills.map((s) => {
+    const impactRounded = roundToHundred(s.salary_impact)
+    const descriptions = getSkillDescriptions(s.name)
+    return {
+      id: generateSkillId(s.name),
+      name: s.name,
+      icon: getSkillIcon(s.name),
+      frequency: Math.round(s.frequency * 1000) / 1000, // 3 знака после запятой
+      levels: {
+        basic: {
+          name: 'Базовый',
+          description: descriptions.basic,
+          salary_impact: roundToHundred(impactRounded * 0.3),
+        },
+        confident: {
+          name: 'Уверенный',
+          description: descriptions.confident,
+          salary_impact: roundToHundred(impactRounded * 0.6),
+        },
+        expert: {
+          name: 'Экспертный',
+          description: descriptions.expert,
+          salary_impact: impactRounded,
+        },
+      },
+    }
   })
 
-  // 3. Получаем региональные данные
-  console.log('\n📍 Загружаем региональные данные...')
-  const regionalSalaries = await getRegionalSalaries(profConfig.keyword)
-
-  if (regionalSalaries.moscow) {
-    console.log(`   Москва: ${regionalSalaries.moscow.medianSalary.toLocaleString('ru-RU')} ₽ (${regionalSalaries.moscow.vacancyCount} вакансий)`)
+  return {
+    profession: cfg.name,
+    base_salary: baseSalary,
+    description: cfg.description(uniqueVacancies.length),
+    regions: {
+      russia: {
+        name: 'Вся Россия',
+        median_salary: baseSalary,
+        vacancy_count: uniqueVacancies.length,
+        remote_share: remote,
+      },
+    },
+    skills: skillsOut,
+    meta: {
+      updated_at: new Date().toISOString(),
+      total_vacancies: uniqueVacancies.length,
+      data_source: sources.join(' + ') || 'нет данных',
+      deduped: dedupedCount,
+    },
   }
-  if (regionalSalaries.spb) {
-    console.log(`   СПб: ${regionalSalaries.spb.medianSalary.toLocaleString('ru-RU')} ₽ (${regionalSalaries.spb.vacancyCount} вакансий)`)
+}
+
+// ============================================
+// ШАГ 1. TELEGRAM → RAW VACANCIES
+// ============================================
+
+interface TelegramResult {
+  /** RawVacancy, сгруппированные по профессии. */
+  byProfession: Map<string, RawVacancy[]>
+  /** Общая статистика для лога. */
+  stats: {
+    totalPosts: number
+    looksLikeVacancy: number
+    extractedAsVacancy: number
+    skippedFromCache: number
+    llmCalls: number
+    llmErrors: number
+    droppedNotMonthly: number
+    droppedNoSalary: number
+    droppedNoProfession: number
   }
-  if (regionalSalaries.russia) {
-    console.log(`   Россия: ${regionalSalaries.russia.medianSalary.toLocaleString('ru-RU')} ₽ (${regionalSalaries.russia.vacancyCount} вакансий)`)
+}
+
+async function collectTelegram(options: { noLlm: boolean }): Promise<TelegramResult> {
+  console.log('\n📡 Скачиваем Telegram-каналы…')
+  const posts = await fetchAllChannels({ maxPages: 3, freshDays: 30 })
+  const candidates = posts.filter((p) => p.looksLikeVacancy)
+  console.log(
+    `[telegram] всего постов: ${posts.length}, кандидатов в LLM: ${candidates.length}`,
+  )
+
+  const byProfession = new Map<string, RawVacancy[]>()
+  const stats: TelegramResult['stats'] = {
+    totalPosts: posts.length,
+    looksLikeVacancy: candidates.length,
+    extractedAsVacancy: 0,
+    skippedFromCache: 0,
+    llmCalls: 0,
+    llmErrors: 0,
+    droppedNotMonthly: 0,
+    droppedNoSalary: 0,
+    droppedNoProfession: 0,
   }
 
-  // 4. Конвертируем и сохраняем
-  const data = convertToDataFormat(profConfig, allVacancies, skills, regionalSalaries)
+  for (let i = 0; i < candidates.length; i++) {
+    const post = candidates[i]
+    let extracted: ExtractedVacancy | undefined
 
-  const dataPath = path.join(__dirname, '../data', profConfig.filename)
-  const dataDir = path.dirname(dataPath)
+    const cached = getCached<ExtractedVacancy>(post.sourceId)
+    if (cached) {
+      extracted = cached
+      stats.skippedFromCache++
+    } else if (options.noLlm) {
+      // В режиме --no-llm не дёргаем модель — пропускаем некэшированные.
+      continue
+    } else {
+      try {
+        extracted = await extractFromPost(post)
+        stats.llmCalls++
+      } catch (e) {
+        stats.llmErrors++
+        if (stats.llmErrors <= 3) {
+          console.warn(`[telegram] LLM-ошибка на ${post.url}: ${(e as Error).message}`)
+        }
+        continue
+      }
+    }
 
-  if (!fs.existsSync(dataDir)) {
-    fs.mkdirSync(dataDir, { recursive: true })
+    if (!extracted) continue
+
+    if (!extracted.is_vacancy) continue
+    if (!extracted.is_monthly_salary) {
+      stats.droppedNotMonthly++
+      continue
+    }
+    if (extracted.salary.from === null && extracted.salary.to === null) {
+      stats.droppedNoSalary++
+      continue
+    }
+    if (!extracted.profession) {
+      stats.droppedNoProfession++
+      continue
+    }
+
+    const raw = toRawVacancy(post, extracted)
+    if (!raw) continue
+
+    stats.extractedAsVacancy++
+    const list = byProfession.get(raw.profession) ?? []
+    list.push(raw)
+    byProfession.set(raw.profession, list)
+
+    // Каждые 25 LLM-вызовов — flush кэша, чтобы при падении не потерять прогресс.
+    if (stats.llmCalls > 0 && stats.llmCalls % 25 === 0) {
+      flushCache()
+    }
   }
 
-  fs.writeFileSync(dataPath, JSON.stringify(data, null, 2), 'utf-8')
+  // Финальный flush кэша.
+  flushCache()
+  return { byProfession, stats }
+}
 
-  console.log(`\n✅ Сохранено: ${profConfig.filename}`)
-  console.log(`   💰 Базовая зарплата: ${data.base_salary.toLocaleString('ru-RU')} ₽`)
-  console.log(`   🎯 Навыков: ${data.skills.length}`)
-  console.log(`   📊 Вакансий: ${data.meta.total_vacancies}`)
+function logTelegramStats(r: TelegramResult): void {
+  const s = r.stats
+  console.log(
+    `[telegram] из кэша: ${s.skippedFromCache}, LLM-вызовов: ${s.llmCalls}` +
+      (s.llmErrors ? `, ошибок: ${s.llmErrors}` : ''),
+  )
+  console.log(
+    `[telegram] прошли как вакансии: ${s.extractedAsVacancy}; ` +
+      `отсев: не-месячная ${s.droppedNotMonthly}, без вилки ${s.droppedNoSalary}, ` +
+      `не наша профессия ${s.droppedNoProfession}`,
+  )
+  for (const [prof, list] of r.byProfession) {
+    console.log(`[telegram] ${prof}: ${list.length} вакансий`)
+  }
+}
+
+// ============================================
+// ШАГ 2. HABR → RAW VACANCIES (для одной профессии)
+// ============================================
+
+async function collectHabr(profession: string): Promise<RawVacancy[]> {
+  const keywords = PROFESSION_KEYWORDS[profession]?.habr ?? []
+  if (keywords.length === 0) {
+    // Это намеренно — Habr нерелевантен для копирайтер/SMM/таргет.
+    return []
+  }
+  try {
+    return await habrSource.fetch({ profession })
+  } catch (e) {
+    console.warn(`[habr] ошибка на ${profession}: ${(e as Error).message}`)
+    return []
+  }
+}
+
+// ============================================
+// ШАГ 2.5. H.CAREERS → RAW VACANCIES (для одной профессии)
+// ============================================
+//
+// h.careers не делит выдачу по keyword'ам, поэтому коннектор сам тянет
+// общую ленту один раз и кэширует её внутри модуля. Здесь мы просто
+// вызываем fetch(profession) — каждый раз получаем тот же массив с
+// проставленной нужной профессией, дальше работает RELEVANCE_MARKERS.
+
+async function collectHcareers(profession: string): Promise<RawVacancy[]> {
+  try {
+    return await hcareersSource.fetch({ profession })
+  } catch (e) {
+    console.warn(`[hcareers] ошибка на ${profession}: ${(e as Error).message}`)
+    return []
+  }
+}
+
+// ============================================
+// ОБРАБОТКА ОДНОЙ ПРОФЕССИИ
+// ============================================
+
+interface ProcessResult {
+  cfg: ProfessionConfig
+  unique: RawVacancy[]
+  dedupedCount: number
+  skills: SkillStat[]
+  sources: string[]
+  /** Что пришло из каждого источника до объединения, для лога. */
+  rawCounts: { telegram: number; hcareers: number; habr: number }
+  /** Сколько ушло на каждом фильтре, для лога. */
+  filterCounts: { afterRelevance: number; afterSpam: number }
+}
+
+async function processProfession(
+  cfg: ProfessionConfig,
+  telegramByProfession: Map<string, RawVacancy[]>,
+  opts: { noHabr: boolean; noHcareers: boolean; noTelegram: boolean },
+): Promise<ProcessResult> {
+  console.log('\n┌' + '─'.repeat(60) + '┐')
+  console.log(`│  📊 ${cfg.name.padEnd(54)}│`)
+  console.log('└' + '─'.repeat(60) + '┘')
+
+  const sources: string[] = []
+  const telegramVacancies = opts.noTelegram ? [] : telegramByProfession.get(cfg.name) ?? []
+  if (telegramVacancies.length > 0) sources.push('Telegram')
+
+  const hcareersVacancies = opts.noHcareers ? [] : await collectHcareers(cfg.name)
+  if (hcareersVacancies.length > 0) sources.push('h.careers')
+
+  const habrVacancies = opts.noHabr ? [] : await collectHabr(cfg.name)
+  if (habrVacancies.length > 0) sources.push('Habr Career')
+
+  // Порядок важен для dedupeCrossSource — выигрывает тот, кто идёт раньше.
+  // Telegram даёт богатый текст и свежесть, h.careers — структурированный
+  // российский digital, Habr — самый шумный.
+  const combined = [...telegramVacancies, ...hcareersVacancies, ...habrVacancies]
+  console.log(
+    `   собрано: Telegram=${telegramVacancies.length}, h.careers=${hcareersVacancies.length}, ` +
+      `Habr=${habrVacancies.length}, всего=${combined.length}`,
+  )
+
+  // 1. Релевантность — отсев по RELEVANCE_MARKERS
+  const relevance = filterByRelevance(combined)
+  console.log(
+    `   ✂️  релевантность: оставлено ${relevance.kept.length}, отсеяно ${relevance.dropped.length}`,
+  )
+
+  // 2. Спам-фильтр методологии
+  const spam = filterSpam(relevance.kept)
+  console.log(
+    `   ✂️  спам/выбросы: оставлено ${spam.kept.length}, отсеяно ${spam.dropped.length}` +
+      (spam.dropped.length > 0
+        ? ` (${countReasons(spam.dropped.map((d) => d.reason))})`
+        : ''),
+  )
+
+  // 3. Дедупликация — между источниками
+  const dedupe = dedupeCrossSource(spam.kept)
+  console.log(
+    `   🧹 дедуп: уникальных ${dedupe.unique.length}, склеено дубликатов ${dedupe.mergedCount}`,
+  )
+
+  // 4. Анализ навыков
+  const skills = analyzeSkills(dedupe.unique)
+  console.log(`   🎯 навыков с положительным impact и порогом частоты: ${skills.length}`)
+
+  return {
+    cfg,
+    unique: dedupe.unique,
+    dedupedCount: dedupe.mergedCount,
+    skills,
+    sources,
+    rawCounts: {
+      telegram: telegramVacancies.length,
+      hcareers: hcareersVacancies.length,
+      habr: habrVacancies.length,
+    },
+    filterCounts: { afterRelevance: relevance.kept.length, afterSpam: spam.kept.length },
+  }
+}
+
+function countReasons(reasons: string[]): string {
+  const map = new Map<string, number>()
+  for (const r of reasons) map.set(r, (map.get(r) ?? 0) + 1)
+  return [...map.entries()].map(([k, v]) => `${k}:${v}`).join(', ')
+}
+
+// ============================================
+// ЗАПИСЬ JSON
+// ============================================
+
+function writeJson(cfg: ProfessionConfig, data: ProfessionDataOut): void {
+  const filePath = path.join(process.cwd(), 'src', 'data', cfg.filename)
+  const dir = path.dirname(filePath)
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2) + '\n', 'utf-8')
+  console.log(`   💾 записано: src/data/${cfg.filename}`)
 }
 
 // ============================================
 // MAIN
 // ============================================
 
+interface RunOptions {
+  target: string | null
+  noLlm: boolean
+  noHabr: boolean
+  noHcareers: boolean
+  noTelegram: boolean
+}
+
+function parseArgs(argv: string[]): RunOptions {
+  const opts: RunOptions = {
+    target: null,
+    noLlm: false,
+    noHabr: false,
+    noHcareers: false,
+    noTelegram: false,
+  }
+  for (const a of argv) {
+    if (a === '--no-llm') opts.noLlm = true
+    else if (a === '--no-habr') opts.noHabr = true
+    else if (a === '--no-hcareers') opts.noHcareers = true
+    else if (a === '--no-telegram') opts.noTelegram = true
+    else if (!a.startsWith('--') && !opts.target) opts.target = a
+  }
+  return opts
+}
+
+function resolveProfessions(target: string | null): ProfessionConfig[] {
+  if (!target) return PROFESSIONS
+  const found = PROFESSIONS.find(
+    (p) =>
+      p.name.toLowerCase() === target.toLowerCase() ||
+      p.filename.replace('.json', '').toLowerCase() === target.toLowerCase(),
+  )
+  if (!found) {
+    console.error(`\n⚠️  Профессия "${target}" не найдена. Доступные:`)
+    PROFESSIONS.forEach((p) => console.error(`   - ${p.name} (${p.filename.replace('.json', '')})`))
+    process.exit(1)
+  }
+  return [found]
+}
+
 async function main() {
-  console.log('\n')
-  console.log('╔════════════════════════════════════════════════════════════╗')
-  console.log('║     DIGITAL SALARY — ОБНОВЛЕНИЕ ДАННЫХ (SuperJob API)     ║')
-  console.log('╚════════════════════════════════════════════════════════════╝')
+  const opts = parseArgs(process.argv.slice(2))
+  const profs = resolveProfessions(opts.target)
+
+  console.log('\n╔════════════════════════════════════════════════════════════════╗')
+  console.log('║   DIGITAL SALARY — пайплайн обновления данных                  ║')
+  console.log('╚════════════════════════════════════════════════════════════════╝')
+  console.log(`Профессии: ${profs.map((p) => p.name).join(', ')}`)
+  console.log(
+    `Опции: ${opts.noLlm ? 'NO-LLM ' : ''}${opts.noHabr ? 'NO-HABR ' : ''}${opts.noHcareers ? 'NO-HCAREERS ' : ''}${opts.noTelegram ? 'NO-TELEGRAM ' : ''}`.trim() ||
+      'все источники',
+  )
 
   const startTime = Date.now()
 
-  // Определяем какие профессии обновлять
-  const targetProfession = process.argv[2]
-  let profsToUpdate = PROFESSIONS
-
-  if (targetProfession) {
-    const found = PROFESSIONS.find(
-      p => p.keyword.toLowerCase() === targetProfession.toLowerCase() ||
-           p.name.toLowerCase() === targetProfession.toLowerCase() ||
-           p.filename.replace('.json', '') === targetProfession.toLowerCase()
-    )
-    if (found) {
-      profsToUpdate = [found]
-      console.log(`\n🎯 Обновляем только: ${found.name}`)
-    } else {
-      console.log(`\n⚠️ Профессия "${targetProfession}" не найдена. Доступные:`)
-      PROFESSIONS.forEach(p => console.log(`   - ${p.name} (${p.keyword})`))
-      process.exit(1)
-    }
+  // Telegram качаем один раз для всех профессий (так быстрее: один обход
+  // каналов и один LLM-проход по постам, профессию определяет extractor).
+  let telegramByProfession = new Map<string, RawVacancy[]>()
+  if (!opts.noTelegram) {
+    const tg = await collectTelegram({ noLlm: opts.noLlm })
+    logTelegramStats(tg)
+    telegramByProfession = tg.byProfession
   } else {
-    console.log(`\n📋 Обновляем все профессии: ${PROFESSIONS.map(p => p.name).join(', ')}`)
+    console.log('\n📡 Telegram отключён флагом --no-telegram.')
   }
 
-  let successCount = 0
-
-  for (const prof of profsToUpdate) {
+  let writeCount = 0
+  const summary: Array<{ name: string; count: number; salary: number }> = []
+  for (const cfg of profs) {
     try {
-      await updateProfession(prof)
-      successCount++
-    } catch (error) {
-      console.error(`\n❌ Ошибка при обновлении "${prof.name}":`, error)
+      const result = await processProfession(cfg, telegramByProfession, {
+        noHabr: opts.noHabr,
+        noHcareers: opts.noHcareers,
+        noTelegram: opts.noTelegram,
+      })
+      const data = buildProfessionData(
+        cfg,
+        result.unique,
+        result.skills,
+        result.dedupedCount,
+        result.sources,
+      )
+      writeJson(cfg, data)
+      writeCount++
+      summary.push({
+        name: cfg.name,
+        count: result.unique.length,
+        salary: data.base_salary,
+      })
+    } catch (e) {
+      console.error(`\n❌ Ошибка при обработке "${cfg.name}":`, e)
     }
   }
 
   const elapsed = Math.round((Date.now() - startTime) / 1000)
-
-  console.log('\n')
-  console.log('╔════════════════════════════════════════════════════════════╗')
-  console.log(`║     ✅ ГОТОВО: ${successCount}/${profsToUpdate.length} профессий обновлено (${elapsed} сек)`.padEnd(59) + '║')
-  console.log('╚════════════════════════════════════════════════════════════╝')
-  console.log('\n')
+  console.log('\n╔════════════════════════════════════════════════════════════════╗')
+  console.log(`║   ✅ ГОТОВО: ${writeCount}/${profs.length} профессий записано, ${elapsed} сек`.padEnd(65) + '║')
+  console.log('╚════════════════════════════════════════════════════════════════╝')
+  console.log('\nИтоги по профессиям:')
+  for (const s of summary) {
+    const note = s.count < 30 ? ' (мало для медианы, API вернёт insufficient_data)' : ''
+    console.log(`   ${s.name.padEnd(28)}  ${String(s.count).padStart(5)} вакансий, медиана ${s.salary.toLocaleString('ru-RU')} ₽${note}`)
+  }
+  console.log(`\nКэш extractor'a: ${cacheSize()} записей.\n`)
 }
 
-main().catch(error => {
-  console.error('\n❌ КРИТИЧЕСКАЯ ОШИБКА:', error)
+main().catch((e) => {
+  console.error('\n❌ КРИТИЧЕСКАЯ ОШИБКА:', e)
   process.exit(1)
 })
