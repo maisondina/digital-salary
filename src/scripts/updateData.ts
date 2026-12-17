@@ -10,6 +10,10 @@ import {
   RegionalSalaries,
 } from '../lib/superjob-api'
 
+import { roundTo100 } from '../lib/calc/salary'
+
+const MIN_VACANCIES = 30
+
 // ============================================
 // ТИПЫ
 // ============================================
@@ -276,25 +280,33 @@ function getSkillDescriptions(skillName: string): { basic: string; confident: st
   }
 }
 
-function generateSkillLevels(skill: SkillAnalysis): SkillConfig['levels'] {
+function generateSkillLevels(skill: SkillAnalysis, previous?: SkillConfig): SkillConfig['levels'] {
   const impact = Math.max(skill.salaryImpact, 0)
   const descriptions = getSkillDescriptions(skill.name)
+  // Отредактированные вручную подписи уровней из текущего JSON не затираем
+  if (previous) {
+    return {
+      basic: { ...previous.levels.basic, salary_impact: roundTo100(impact * 0.3) },
+      confident: { ...previous.levels.confident, salary_impact: roundTo100(impact * 0.6) },
+      expert: { ...previous.levels.expert, salary_impact: roundTo100(impact) },
+    }
+  }
 
   return {
     basic: {
       name: 'Базовый',
       description: descriptions.basic,
-      salary_impact: Math.round(impact * 0.3),
+      salary_impact: roundTo100(impact * 0.3),
     },
     confident: {
       name: 'Уверенный',
       description: descriptions.confident,
-      salary_impact: Math.round(impact * 0.6),
+      salary_impact: roundTo100(impact * 0.6),
     },
     expert: {
       name: 'Экспертный',
       description: descriptions.expert,
-      salary_impact: impact,
+      salary_impact: roundTo100(impact),
     },
   }
 }
@@ -308,6 +320,7 @@ function convertToDataFormat(
   allVacancies: ProcessedVacancy[],
   skills: SkillAnalysis[],
   regionalSalaries: RegionalSalaries,
+  previous?: ProfessionData,
 ): ProfessionData {
   const calculateMedian = (numbers: number[]): number => {
     if (numbers.length === 0) return 0
@@ -318,37 +331,37 @@ function convertToDataFormat(
 
   const baseSalary = regionalSalaries.russia?.medianSalary || calculateMedian(allVacancies.map(v => v.salary))
 
+  // Медианы городов — только по реальным вакансиям города. Раньше при пустом ответе
+  // подставлялось «Россия × 1,3» и «× 1,1» — выдуманная цифра «на основе 0 вакансий».
+  const region = (name: string, r: { medianSalary: number; vacancyCount: number } | null) => {
+    if (!r || r.vacancyCount < MIN_VACANCIES) {
+      throw new Error(`${name}: меньше ${MIN_VACANCIES} вакансий — данные не публикуем (METHODOLOGY.md)`)
+    }
+    return { name, median_salary: roundTo100(r.medianSalary), vacancy_count: r.vacancyCount }
+  }
+
   const regions = {
-    moscow: {
-      name: 'Москва',
-      median_salary: regionalSalaries.moscow?.medianSalary || Math.round(baseSalary * 1.3),
-      vacancy_count: regionalSalaries.moscow?.vacancyCount || 0,
-    },
-    spb: {
-      name: 'Санкт-Петербург',
-      median_salary: regionalSalaries.spb?.medianSalary || Math.round(baseSalary * 1.1),
-      vacancy_count: regionalSalaries.spb?.vacancyCount || 0,
-    },
-    russia: {
-      name: 'Вся Россия',
-      median_salary: baseSalary,
-      vacancy_count: regionalSalaries.russia?.vacancyCount || allVacancies.length,
-    },
+    moscow: region('Москва', regionalSalaries.moscow),
+    spb: region('Санкт-Петербург', regionalSalaries.spb),
+    russia: region('Вся Россия', regionalSalaries.russia),
   }
 
   // Фильтруем навыки с положительным влиянием
   const positiveSkills = skills.filter(s => s.salaryImpact > 0)
 
-  const skillConfigs: SkillConfig[] = positiveSkills.map(skill => ({
-    id: generateSkillId(skill.name),
-    name: skill.name,
-    icon: getSkillIcon(skill.name),
-    levels: generateSkillLevels(skill),
-  }))
+  const skillConfigs: SkillConfig[] = positiveSkills.map(skill => {
+    const prev = previous?.skills.find(p => p.name === skill.name)
+    return {
+      id: prev?.id ?? generateSkillId(skill.name),
+      name: skill.name,
+      icon: prev?.icon ?? getSkillIcon(skill.name),
+      levels: generateSkillLevels(skill, prev),
+    }
+  })
 
   return {
     profession: profConfig.name,
-    base_salary: baseSalary,
+    base_salary: roundTo100(baseSalary),
     description: profConfig.description(allVacancies.length),
     regions,
     skills: skillConfigs,
@@ -381,7 +394,8 @@ async function updateProfession(profConfig: ProfessionConfig): Promise<void> {
 
   // 2. Анализируем навыки
   console.log('\n🎯 Анализируем навыки...')
-  const skills = analyzeSkills(allVacancies)
+  // Навыки — по словарю этой профессии (раньше у всех четырёх брался словарь копирайтера)
+  const skills = analyzeSkills(allVacancies, profConfig.keyword)
 
   console.log(`   Найдено навыков с данными: ${skills.length}`)
   skills.forEach((s, i) => {
@@ -404,9 +418,12 @@ async function updateProfession(profConfig: ProfessionConfig): Promise<void> {
   }
 
   // 4. Конвертируем и сохраняем
-  const data = convertToDataFormat(profConfig, allVacancies, skills, regionalSalaries)
-
   const dataPath = path.join(__dirname, '../data', profConfig.filename)
+  const previous: ProfessionData | undefined = fs.existsSync(dataPath)
+    ? JSON.parse(fs.readFileSync(dataPath, 'utf-8'))
+    : undefined
+  const data = convertToDataFormat(profConfig, allVacancies, skills, regionalSalaries, previous)
+
   const dataDir = path.dirname(dataPath)
 
   if (!fs.existsSync(dataDir)) {

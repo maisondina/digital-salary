@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
+import { totalSalary, skillPriceForRegion } from '@/lib/calc/salary'
 
 // ============================================
 // ТИПЫ ДАННЫХ
@@ -135,23 +136,22 @@ export default function SalaryCalculator() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  // Расчёт итоговой зарплаты
+  // Расчёт итоговой зарплаты: цены навыков в процентах от медианы, с поправкой
+  // на пересечение навыков (см. src/lib/calc/salary.ts и METHODOLOGY.md)
   const calculateSalary = useCallback((): number => {
     if (!data) return 0
-    const regionData = data.regions[region]
-    let total = regionData.median_salary
-
-    Object.entries(skills).forEach(([id, level]) => {
-      if (level) {
-        const skill = data.skills.find((s) => s.id === id)
-        if (skill) {
-          total += skill.levels[level].salary_impact
-        }
-      }
+    const selected = Object.entries(skills).flatMap(([id, level]) => {
+      const skill = level ? data.skills.find((s) => s.id === id) : undefined
+      return skill && level ? [{ expertImpactRub: skill.levels.expert.salary_impact, level }] : []
     })
-
-    return total
+    return totalSalary(data.regions[region].median_salary, data.base_salary, selected)
   }, [data, region, skills])
+
+  // Цена навыка для выбранного города — в подсказке и под звёздами
+  const skillPrice = (skill: SkillConfig, level: 'basic' | 'confident' | 'expert'): number =>
+    data
+      ? skillPriceForRegion(skill.levels.expert.salary_impact, level, data.base_salary, data.regions[region].median_salary)
+      : 0
 
   const selectedSkillsCount = Object.values(skills).filter(Boolean).length
 
@@ -340,6 +340,10 @@ export default function SalaryCalculator() {
               </div>
               <div className="text-xl text-gray-600 mb-2">в месяц до вычета налогов</div>
               <div className="text-sm text-gray-500">{getSubtitle()}</div>
+              {/* Черновик текста — на согласование Дине */}
+              <div className={`text-sm text-gray-500 mt-1 h-5 ${selectedSkillsCount > 1 ? '' : 'invisible'}`}>
+                Навыки часто требуют вместе, поэтому итог меньше простой суммы прибавок
+              </div>
 
               {selectedSkillsCount === 0 && data.skills.length > 0 && (
                 <div className="mt-6 text-blue-600 font-medium text-lg">
@@ -428,7 +432,7 @@ export default function SalaryCalculator() {
                                       {skill.levels[lvl].description}
                                     </div>
                                     <div className="text-green-400 font-medium">
-                                      +{skill.levels[lvl].salary_impact.toLocaleString('ru-RU')} ₽ к зарплате
+                                      +{skillPrice(skill, lvl).toLocaleString('ru-RU')} ₽ к зарплате
                                     </div>
                                     <div className="absolute top-full left-1/2 -translate-x-1/2">
                                       <div className="border-8 border-transparent border-t-gray-900" />
@@ -443,7 +447,7 @@ export default function SalaryCalculator() {
                         {isSelected && selectedLevel && (
                           <div className="mt-3">
                             <span className="text-green-600 font-semibold">
-                              +{skill.levels[selectedLevel].salary_impact.toLocaleString('ru-RU')} ₽
+                              +{skillPrice(skill, selectedLevel).toLocaleString('ru-RU')} ₽
                             </span>
                           </div>
                         )}

@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "update-data": "tsx src/scripts/updateData.ts"
+    "update-data": "tsx src/scripts/updateData.ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "next": "14.0.4",
@@ -22,6 +23,7 @@
     "tailwindcss": "^3.3.0",
     "ts-node": "^10.9.2",
     "tsx": "^4.7.0",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^2.1.9"
   }
 }

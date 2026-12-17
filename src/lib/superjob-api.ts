@@ -151,7 +151,7 @@ const SKILLS_BY_PROFESSION: Record<string, { keywords: string[], name: string }[
     { keywords: ['семантик', 'семантическ', 'ядро', 'кластериз'], name: 'Семантическое ядро' },
     { keywords: ['линкбилд', 'ссылочн', 'ссылк', 'link building'], name: 'Линкбилдинг' },
     { keywords: ['техническ', 'technical', 'аудит', 'crawl'], name: 'Технический SEO-аудит' },
-    { keywords: ['контент', 'текст', 'копирайт', 'стать'], name: 'SEO-контент' },
+    { keywords: ['контент', 'текст', 'копирайт', 'статьи', 'статей', 'статья'], name: 'SEO-контент' },
     { keywords: ['яндекс', 'yandex', 'метрик'], name: 'Яндекс.Метрика и Вебмастер' },
     { keywords: ['google', 'гугл', 'search console', 'ga4'], name: 'Google Analytics и Search Console' },
     { keywords: ['wordpress', 'вордпресс', 'cms', 'битрикс', 'тильда', 'tilda'], name: 'Работа с CMS' },
@@ -192,24 +192,21 @@ function calculateSalary(from: number, to: number): number {
   return 0
 }
 
-function findSkillsInText(text: string, professionKeyword?: string): string[] {
+// Ищем ключевое слово с начала слова, а короткие (до 3 букв: «ии», «ai», «вк», «seo») — только целым словом.
+// Раньше искали подстроку, и «ии» находилось в «компании», а «ai» — в «email».
+export function keywordMatches(text: string, keyword: string): boolean {
+  const escaped = keyword.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const end = keyword.length <= 3 ? '(?![\\p{L}\\p{N}])' : ''
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}${end}`, 'iu').test(text)
+}
+
+export function findSkillsInText(text: string, professionKeyword?: string): string[] {
   if (!text) return []
   const lowerText = text.toLowerCase()
-  const foundSkills: string[] = []
   const skillsList = professionKeyword ? getSkillsForProfession(professionKeyword) : SKILLS_TO_FIND
-
-  for (const skill of skillsList) {
-    for (const keyword of skill.keywords) {
-      if (lowerText.includes(keyword.toLowerCase())) {
-        if (!foundSkills.includes(skill.name)) {
-          foundSkills.push(skill.name)
-        }
-        break
-      }
-    }
-  }
-
-  return foundSkills
+  return skillsList
+    .filter((skill) => skill.keywords.some((k) => keywordMatches(lowerText, k)))
+    .map((skill) => skill.name)
 }
 
 function calculateMedian(numbers: number[]): number {
@@ -220,7 +217,7 @@ function calculateMedian(numbers: number[]): number {
 }
 
 function isAgencyVacancy(vacancy: SuperJobVacancy): boolean {
-  const agencyKeywords = ['кадров', 'рекрутинг', 'hr-агент', 'подбор персонала', 'хедхант']
+  const agencyKeywords = ['кадров', 'рекрутинг', 'hr-агент', 'hh-агент', 'подбор персонала', 'хедхант']
   const employerName = vacancy.client?.title?.toLowerCase() || ''
   return agencyKeywords.some(keyword => employerName.includes(keyword))
 }
@@ -419,7 +416,7 @@ export async function analyzeProfession(keyword: string) {
   const allVacancies = await fetchAllVacancies(keyword)
 
   // Анализируем навыки
-  const skills = analyzeSkills(allVacancies)
+  const skills = analyzeSkills(allVacancies, keyword)
 
   // Получаем региональные данные
   const regionalSalaries = await getRegionalSalaries(keyword)
