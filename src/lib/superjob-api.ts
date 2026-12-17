@@ -1,3 +1,6 @@
+import { filterVacancies } from './filters/spam'
+import { percentile } from './calc/regression'
+
 // SuperJob API Configuration
 // Секретный ключ читаем из переменных окружения, чтобы не светить его в публичном репо.
 // Локально — кладём в .env.local. На Vercel — в Project Settings → Environment Variables.
@@ -71,6 +74,7 @@ export interface ProcessedVacancy {
   townId: number
   employer: string
   skills: string[] // навыки, найденные в тексте
+  text: string // должность + обязанности + требования, для фильтров
 }
 
 export interface SkillAnalysis {
@@ -84,6 +88,7 @@ export interface SkillAnalysis {
 export interface RegionalData {
   medianSalary: number
   vacancyCount: number
+  p90Salary: number
 }
 
 export interface RegionalSalaries {
@@ -278,6 +283,8 @@ export async function fetchAllVacancies(
         // Пропускаем вакансии без зарплаты
         if (vacancy.agreement) continue
         if (vacancy.payment_from === 0 && vacancy.payment_to === 0) continue
+        // Только рубли: вилки в долларах и евро не сравнимы с остальными
+        if (vacancy.currency && vacancy.currency.toLowerCase() !== 'rub') continue
 
         const salary = calculateSalary(vacancy.payment_from, vacancy.payment_to)
         if (salary === 0) continue
@@ -296,6 +303,7 @@ export async function fetchAllVacancies(
           townId: vacancy.town?.id || 0,
           employer: vacancy.client?.title || 'Не указан',
           skills,
+          text: fullText,
         })
       }
 
@@ -314,8 +322,10 @@ export async function fetchAllVacancies(
     }
   }
 
-  console.log(`Готово! Найдено ${allVacancies.length} вакансий с зарплатой`)
-  return allVacancies
+  const { kept, report } = filterVacancies(allVacancies)
+  console.log(`Готово! С зарплатой: ${allVacancies.length}, после фильтров: ${kept.length}`)
+  console.log(`  отсеяно — дубли: ${report.duplicates}, пирамиды: ${report.mlm}, короткие: ${report.shortDescription}, клоны работодателя: ${report.employerClones}, выбросы: ${report.outliers}`)
+  return kept
 }
 
 export function analyzeSkills(vacancies: ProcessedVacancy[], professionKeyword?: string): SkillAnalysis[] {
@@ -343,7 +353,9 @@ export function analyzeSkills(vacancies: ProcessedVacancy[], professionKeyword?:
   const results: SkillAnalysis[] = []
 
   skillStats.forEach((stats, name) => {
-    if (stats.withSkill.length >= 3) { // минимум 3 вакансии с навыком
+    // METHODOLOGY.md: навык показываем, если его просят минимум в 10 вакансиях и в 3 % выборки
+    const minCount = Math.max(10, Math.ceil(vacancies.length * 0.03))
+    if (stats.withSkill.length >= minCount) {
       const medianWith = calculateMedian(stats.withSkill)
       const medianWithout = calculateMedian(stats.withoutSkill)
 
@@ -358,7 +370,7 @@ export function analyzeSkills(vacancies: ProcessedVacancy[], professionKeyword?:
   })
 
   // Сортируем по количеству упоминаний
-  return results.sort((a, b) => b.count - a.count).slice(0, 10)
+  return results.sort((a, b) => b.count - a.count)
 }
 
 export async function getRegionalSalaries(keyword: string): Promise<RegionalSalaries> {
@@ -375,6 +387,7 @@ export async function getRegionalSalaries(keyword: string): Promise<RegionalSala
     results.moscow = {
       medianSalary: calculateMedian(moscowVacancies.map(v => v.salary)),
       vacancyCount: moscowVacancies.length,
+      p90Salary: percentile(moscowVacancies.map(v => v.salary), 0.9),
     }
   }
 
@@ -387,6 +400,7 @@ export async function getRegionalSalaries(keyword: string): Promise<RegionalSala
     results.spb = {
       medianSalary: calculateMedian(spbVacancies.map(v => v.salary)),
       vacancyCount: spbVacancies.length,
+      p90Salary: percentile(spbVacancies.map(v => v.salary), 0.9),
     }
   }
 
@@ -399,6 +413,7 @@ export async function getRegionalSalaries(keyword: string): Promise<RegionalSala
     results.russia = {
       medianSalary: calculateMedian(russiaVacancies.map(v => v.salary)),
       vacancyCount: russiaVacancies.length,
+      p90Salary: percentile(russiaVacancies.map(v => v.salary), 0.9),
     }
   }
 

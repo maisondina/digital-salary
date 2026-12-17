@@ -42,6 +42,13 @@ export function skillPriceForRegion(
   return roundTo100(regionMedian * premiumShare(expertImpactRub, measuredOnMedian) * LEVEL_SHARE[level])
 }
 
+export interface TotalOptions {
+  /** Вес каждого следующего навыка. 1 — цены уже посчитаны с учётом пересечений (регрессия). */
+  decay?: number
+  /** Потолок итога — 90-й перцентиль зарплат в городе. */
+  cap?: number
+}
+
 /**
  * Итоговая зарплата.
  * @param regionMedian медиана выбранного города
@@ -52,16 +59,25 @@ export function totalSalary(
   regionMedian: number,
   measuredOnMedian: number,
   selected: { expertImpactRub: number; level: Level }[],
+  options: TotalOptions = {},
 ): number {
+  const decay = options.decay ?? OVERLAP_DECAY
   const shares = selected
     .map((s) => premiumShare(s.expertImpactRub, measuredOnMedian) * LEVEL_SHARE[s.level])
     .filter((x) => x > 0)
     .sort((a, b) => b - a)
 
   let multiplier = 1
-  shares.forEach((share, i) => {
-    multiplier *= 1 + share * Math.pow(OVERLAP_DECAY, i)
-  })
+  if (decay === 1) {
+    // Цены уже «при прочих равных»: складываем доли, чтобы прибавки на карточках сходились с итогом
+    multiplier = 1 + shares.reduce((a, b) => a + b, 0)
+  } else {
+    shares.forEach((share, i) => {
+      multiplier *= 1 + share * Math.pow(decay, i)
+    })
+  }
 
-  return roundTo100(regionMedian * multiplier)
+  let total = regionMedian * multiplier
+  if (options.cap && options.cap > regionMedian) total = Math.min(total, options.cap)
+  return roundTo100(total)
 }

@@ -11,6 +11,7 @@ import {
 } from '../lib/superjob-api'
 
 import { roundTo100 } from '../lib/calc/salary'
+import { skillPremiums } from '../lib/calc/regression'
 
 const MIN_VACANCIES = 30
 
@@ -39,6 +40,7 @@ interface RegionConfig {
   name: string
   median_salary: number
   vacancy_count: number
+  p90_salary?: number
 }
 
 interface ProfessionData {
@@ -55,6 +57,7 @@ interface ProfessionData {
     updated_at: string
     total_vacancies: number
     data_source: string
+    model?: 'regression'
   }
 }
 
@@ -333,11 +336,16 @@ function convertToDataFormat(
 
   // Медианы городов — только по реальным вакансиям города. Раньше при пустом ответе
   // подставлялось «Россия × 1,3» и «× 1,1» — выдуманная цифра «на основе 0 вакансий».
-  const region = (name: string, r: { medianSalary: number; vacancyCount: number } | null) => {
+  const region = (name: string, r: { medianSalary: number; vacancyCount: number; p90Salary: number } | null) => {
     if (!r || r.vacancyCount < MIN_VACANCIES) {
       throw new Error(`${name}: меньше ${MIN_VACANCIES} вакансий — данные не публикуем (METHODOLOGY.md)`)
     }
-    return { name, median_salary: roundTo100(r.medianSalary), vacancy_count: r.vacancyCount }
+    return {
+      name,
+      median_salary: roundTo100(r.medianSalary),
+      vacancy_count: r.vacancyCount,
+      p90_salary: roundTo100(r.p90Salary),
+    }
   }
 
   const regions = {
@@ -369,6 +377,7 @@ function convertToDataFormat(
       updated_at: new Date().toISOString(),
       total_vacancies: allVacancies.length,
       data_source: 'SuperJob API',
+      model: 'regression',
     },
   }
 }
@@ -417,12 +426,29 @@ async function updateProfession(profConfig: ProfessionConfig): Promise<void> {
     console.log(`   Россия: ${regionalSalaries.russia.medianSalary.toLocaleString('ru-RU')} ₽ (${regionalSalaries.russia.vacancyCount} вакансий)`)
   }
 
-  // 4. Конвертируем и сохраняем
+  // 4. Цены навыков «при прочих равных»: регрессия по всем навыкам сразу (METHODOLOGY.md)
+  const russiaMedian = regionalSalaries.russia?.medianSalary ?? 0
+  const premiums = skillPremiums(allVacancies, skills.map(s => s.name))
+  const pricedSkills: SkillAnalysis[] = skills
+    .map(s => {
+      const p = premiums.find(x => x.name === s.name)!
+      return { ...s, salaryImpact: Math.round(russiaMedian * p.premium) }
+    })
+    .filter(s => s.salaryImpact >= 1000) // METHODOLOGY.md: меньше 1000 ₽ — разница незначима
+    .slice(0, 10)
+
+  console.log('\n💰 Цены навыков с учётом пересечений:')
+  pricedSkills.forEach((s, i) => {
+    const naive = skills.find(x => x.name === s.name)!.salaryImpact
+    console.log(`   ${i + 1}. ${s.name}: +${s.salaryImpact.toLocaleString('ru-RU')} ₽ (простая разница медиан: ${naive.toLocaleString('ru-RU')} ₽)`)
+  })
+
+  // 5. Конвертируем и сохраняем
   const dataPath = path.join(__dirname, '../data', profConfig.filename)
   const previous: ProfessionData | undefined = fs.existsSync(dataPath)
     ? JSON.parse(fs.readFileSync(dataPath, 'utf-8'))
     : undefined
-  const data = convertToDataFormat(profConfig, allVacancies, skills, regionalSalaries, previous)
+  const data = convertToDataFormat(profConfig, allVacancies, pricedSkills, regionalSalaries, previous)
 
   const dataDir = path.dirname(dataPath)
 

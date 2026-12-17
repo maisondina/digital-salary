@@ -32,6 +32,7 @@ interface RegionConfig {
   name: string
   median_salary: number
   vacancy_count: number
+  p90_salary?: number
 }
 
 interface ProfessionData {
@@ -48,6 +49,7 @@ interface ProfessionData {
     updated_at: string
     total_vacancies: number
     data_source: string
+    model?: 'regression'
   }
 }
 
@@ -136,16 +138,42 @@ export default function SalaryCalculator() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  // Расчёт итоговой зарплаты: цены навыков в процентах от медианы, с поправкой
-  // на пересечение навыков (см. src/lib/calc/salary.ts и METHODOLOGY.md)
-  const calculateSalary = useCallback((): number => {
-    if (!data) return 0
-    const selected = Object.entries(skills).flatMap(([id, level]) => {
+  // Расчёт итоговой зарплаты (src/lib/calc/salary.ts, METHODOLOGY.md)
+  const selectedForCalc = useCallback(() => {
+    if (!data) return []
+    return Object.entries(skills).flatMap(([id, level]) => {
       const skill = level ? data.skills.find((s) => s.id === id) : undefined
       return skill && level ? [{ expertImpactRub: skill.levels.expert.salary_impact, level }] : []
     })
-    return totalSalary(data.regions[region].median_salary, data.base_salary, selected)
-  }, [data, region, skills])
+  }, [data, skills])
+
+  const calculateSalary = useCallback((): number => {
+    if (!data) return 0
+    const r = data.regions[region]
+    // Цены из регрессии уже учитывают пересечения навыков; у старых данных — поправка «каждый следующий вдвое меньше»
+    return totalSalary(
+      r.median_salary,
+      data.base_salary,
+      selectedForCalc(),
+      data.meta.model === 'regression' ? { decay: 1, cap: r.p90_salary } : {},
+    )
+  }, [data, region, selectedForCalc])
+
+  // Итог упёрся в потолок города — показываем пояснение
+  const isCapped = (): boolean => {
+    if (!data || data.meta.model !== 'regression') return false
+    const r = data.regions[region]
+    return calculateSalary() < totalSalary(r.median_salary, data.base_salary, selectedForCalc(), { decay: 1 })
+  }
+
+  // Пояснение под цифрой: у старых данных — про пересечение навыков, у новых — про потолок
+  const footnote = (): string => {
+    if (!data) return ''
+    if (data.meta.model === 'regression') {
+      return isCapped() ? 'Выше этой суммы платят только в 10 % вакансий города' : ''
+    }
+    return selectedSkillsCount > 1 ? 'Навыки часто требуют вместе, поэтому итог меньше простой суммы прибавок' : ''
+  }
 
   // Цена навыка для выбранного города — в подсказке и под звёздами
   const skillPrice = (skill: SkillConfig, level: 'basic' | 'confident' | 'expert'): number =>
@@ -340,10 +368,8 @@ export default function SalaryCalculator() {
               </div>
               <div className="text-xl text-gray-600 mb-2">в месяц до вычета налогов</div>
               <div className="text-sm text-gray-500">{getSubtitle()}</div>
-              {/* Черновик текста — на согласование Дине */}
-              <div className={`text-sm text-gray-500 mt-1 h-5 ${selectedSkillsCount > 1 ? '' : 'invisible'}`}>
-                Навыки часто требуют вместе, поэтому итог меньше простой суммы прибавок
-              </div>
+              {/* Черновик текста — на согласование Дине. Место занято заранее, ничего не прыгает */}
+              <div className="text-sm text-gray-500 mt-1 h-5">{footnote()}</div>
 
               {selectedSkillsCount === 0 && data.skills.length > 0 && (
                 <div className="mt-6 text-blue-600 font-medium text-lg">

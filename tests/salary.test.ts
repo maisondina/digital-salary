@@ -60,3 +60,16 @@ describe('цена навыка в городе', () => {
     }
   })
 })
+
+describe('цены из регрессии', () => {
+  it('без поправки на пересечение итог — медиана плюс сумма прибавок', () => {
+    const t = totalSalary(100000, 100000, [
+      { expertImpactRub: 20000, level: 'expert' },
+      { expertImpactRub: 10000, level: 'expert' },
+    ], { decay: 1 })
+    expect(t).toBe(130000)
+  })
+  it('итог не выше потолка города', () => {
+    expect(totalSalary(100000, 100000, allExpert, { decay: 1, cap: 150000 })).toBe(150000)
+  })
+})
