@@ -203,8 +203,9 @@ function toRawVacancy(
   // (в декабре 2026 — месячная сумма от годовой вилки). См. calc/salaryPoint.ts.
   const salaryUsd = hasSalary ? salaryUsdFor(market, salary, rawUsd) : null
 
-  const employer =
-    typeof v.company_title === 'string' && v.company_title.trim() ? v.company_title.trim() : null
+  // %hirify_global% и подобные — заглушки вместо названия компании, не работодатель.
+  const rawEmployer = typeof v.company_title === 'string' ? v.company_title.trim() : ''
+  const employer = rawEmployer && !/^%.*%$/.test(rawEmployer) ? rawEmployer : null
 
   const location = parseLocation(v.regions, v.work_format)
   const skills = extractSkills(v.tags)

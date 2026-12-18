@@ -16,11 +16,15 @@ describe('годовая зарплата международной вакан�
   it('месячная 5 000 USD → 60 000 в год', () => {
     expect(annualUsd({ from: 5_000, to: 5_000, currency: 'USD' })).toBe(60_000)
   })
-  it('дневная 400 GBP → около 100k USD в год', () => {
-    const y = annualUsd({ from: 400, to: 400, currency: 'GBP' })!
+  it('дневная 400 GBP с явным периодом → около 100–150k USD в год', () => {
+    const y = annualUsd({ from: 400, to: 400, currency: 'GBP' }, 'day')!
     expect(detectPeriod(400 * RUB_PER.GBP / USD_RUB)).toBe('day')
     expect(y).toBeGreaterThan(100_000)
     expect(y).toBeLessThan(150_000)
+  })
+  // Ошибка 18.12.2026: 800–1 200 $ (часто месячная) угадывалась как ставка в день → 260–360k $ в год.
+  it('зона «в день» без явного периода не считается', () => {
+    expect(annualUsd({ from: 1_000, to: 1_000, currency: 'USD' })).toBeNull()
   })
   it('почасовая 26 USD → 54 080 в год (2080 часов)', () => {
     expect(annualUsd({ from: 26, to: 26, currency: 'USD' })).toBe(54_080)

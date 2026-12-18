@@ -67,6 +67,9 @@ export function annualUsd(r: RangeLike, period?: Period | null): number | null {
   if (period) return usd * TO_YEAR[period] // источник указал период — верим ему
   if (NO_GUESS_CURRENCIES.has((r.currency ?? '').toUpperCase())) return null
   const p = detectPeriod(usd)
+  // Зона «в день» (200–1 500 $) без явного периода неоднозначна: 800–1 200 $
+  // бывают и месячной зарплатой — угадывание давало 260–360k $ в год.
+  if (p === 'day') return null
   return p === null ? null : usd * TO_YEAR[p]
 }
 
