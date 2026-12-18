@@ -3,7 +3,7 @@
  * на Greenhouse / Lever / Ashby и удалённые вакансии Himalayas.
  *
  * Что делает:
- *   1. По списку компаний (tmp/companies.txt, по одному slug в строке) находит,
+ *   1. По списку компаний (src/data/sources/ats-companies.txt, по одному slug в строке) находит,
  *      у кого открыта публичная страница вакансий на каждом из трёх ATS.
  *      Найденное кэшируется в tmp/ats-boards.json, повторно не проверяется.
  *   2. Забирает вакансии этих компаний и Himalayas по поисковым запросам.
@@ -35,6 +35,8 @@ import { gradeBandFromText } from '../lib/calc/gradeBands'
 import type { RawVacancy, SourceName } from '../lib/sources/types'
 
 const TMP = path.join(process.cwd(), 'tmp')
+// Список компаний — в репозитории (tmp/ не в git, на GitHub Actions его нет).
+const COMPANIES_FILE = path.join(process.cwd(), 'src', 'data', 'sources', 'ats-companies.txt')
 const UA = 'Mozilla/5.0 (compatible; salary-research-pilot/0.1)'
 const CONC = 8
 
@@ -277,8 +279,11 @@ async function himalayas(): Promise<Made[]> {
 
 // ── Поиск открытых страниц вакансий ───────────────────────────────────────────
 async function discover(slugs: string[]): Promise<Record<string, string[]>> {
+  fs.mkdirSync(TMP, { recursive: true })
   const cacheFile = path.join(TMP, 'ats-boards.json')
-  const cache: Record<string, string[]> = fs.existsSync(cacheFile) ? JSON.parse(fs.readFileSync(cacheFile, 'utf-8')) : {}
+  // Кэша нет (чистая папка, GitHub Actions) — просто ищем заново.
+  let cache: Record<string, string[]> = {}
+  try { if (fs.existsSync(cacheFile)) cache = JSON.parse(fs.readFileSync(cacheFile, 'utf-8')) } catch { cache = {} }
   const todo = slugs.filter((s) => !(s in cache))
   await pool(todo, async (slug) => {
     const found: string[] = []
@@ -298,7 +303,7 @@ async function discover(slugs: string[]): Promise<Record<string, string[]>> {
 
 async function main() {
   const write = process.argv.includes('--write')
-  const slugs = fs.readFileSync(path.join(TMP, 'companies.txt'), 'utf-8').split(/\s+/).map((s) => s.trim().toLowerCase()).filter(Boolean)
+  const slugs = fs.readFileSync(COMPANIES_FILE, 'utf-8').split(/\s+/).map((s) => s.trim().toLowerCase()).filter(Boolean)
   console.log(`Компаний в списке: ${slugs.length}. Ищу открытые страницы вакансий…`)
   const boards = await discover(slugs)
   const tasks: Array<[string, string]> = []
@@ -328,6 +333,7 @@ async function main() {
     const r = toRaw(m)
     if (r) rows.push(r)
   }
+  fs.mkdirSync(TMP, { recursive: true })
   const out = path.join(TMP, `pilot-${new Date().toISOString().slice(0, 10)}.json`)
   fs.writeFileSync(out, JSON.stringify(rows))
   console.log(`Наших профессий: ${rows.length}, с зарплатой: ${rows.filter((r) => r.salaryUsd).length}. Файл: ${out}`)
