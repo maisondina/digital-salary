@@ -31,6 +31,13 @@ describe('годовая зарплата международной вакан�
   it('неизвестная валюта не считается', () => {
     expect(annualUsd({ from: 100_000, to: 120_000, currency: 'XYZ' })).toBeNull()
   })
+  // Ошибка 18.12.2026: 600 $ в месяц на Филиппинах принимались за ставку в день.
+  it('явный период источника важнее угадывания', () => {
+    expect(annualUsd({ from: 600, to: 600, currency: 'USD' }, 'month')).toBe(7_200)
+  })
+  it('для валют стран с низкими зарплатами период не угадываем', () => {
+    expect(annualUsd({ from: 1_200_000, to: 1_200_000, currency: 'INR' })).toBeNull()
+  })
   it('без вилки период не определить', () => {
     expect(salaryUsdFor('international', { from: null, to: null, currency: 'USD' }, 5417)).toBeNull()
   })

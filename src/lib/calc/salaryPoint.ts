@@ -51,12 +51,21 @@ export function detectPeriod(usdAmount: number): Period | null {
   return 'year'
 }
 
+/**
+ * Валюты стран, где годовая зарплата сама по себе бывает 2–15 тыс. $ — по величине
+ * суммы её не отличить от месячной (600 $ в месяц на Филиппинах ≠ ставка в день).
+ * Для них период угадывать нельзя: только если источник указал его явно.
+ */
+export const NO_GUESS_CURRENCIES = new Set(['INR', 'PHP', 'PKR', 'BDT', 'NGN', 'VND', 'IDR', 'EGP', 'KZT', 'UAH', 'BYN', 'RUB'])
+
 /** Годовая зарплата в USD для международной вакансии; null — не считаем. */
-export function annualUsd(r: RangeLike): number | null {
+export function annualUsd(r: RangeLike, period?: Period | null): number | null {
   const mid = midpoint(r)
   if (mid === null) return null
   const usd = toUsd(mid, r.currency)
   if (usd === null) return null
+  if (period) return usd * TO_YEAR[period] // источник указал период — верим ему
+  if (NO_GUESS_CURRENCIES.has((r.currency ?? '').toUpperCase())) return null
   const p = detectPeriod(usd)
   return p === null ? null : usd * TO_YEAR[p]
 }
