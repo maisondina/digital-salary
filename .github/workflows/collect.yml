@@ -1,0 +1,38 @@
+# Ежедневный сбор вакансий в копилку (Supabase).
+# Работает на серверах GitHub — не зависит от того, включён ли чей-то компьютер.
+# Hirify хранит вакансии около месяца: пропущенные дни потом не вернуть.
+# Ключи — в Settings → Secrets and variables → Actions (в коде их нет).
+name: Сбор вакансий
+
+on:
+  schedule:
+    - cron: '0 3 * * *' # 06:00 по Москве
+  workflow_dispatch: {}
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      HIRIFY_API_KEY: ${{ secrets.HIRIFY_API_KEY }}
+      HIRIFY_API_BASE_URL: ${{ secrets.HIRIFY_API_BASE_URL }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Проверка кода перед сбором
+        run: npx tsc --noEmit -p . && npx vitest run
+      - name: Hirify (СНГ и мир)
+        run: npm run collect
+      - name: Карьерные страницы компаний и Himalayas
+        if: always()
+        run: npx tsx src/scripts/pilotAts.ts --write
