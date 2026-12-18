@@ -18,7 +18,10 @@
  *    внутри источника (UNIQUE(source, sourceId)).
  */
 
-export type SourceName = 'habr' | 'telegram' | 'superjob' | 'trudvsem' | 'hh' | 'hcareers' | 'hirify'
+export type SourceName =
+  | 'habr' | 'telegram' | 'superjob' | 'trudvsem' | 'hh' | 'hcareers' | 'hirify'
+  // Пилот международного сбора (pilotAts.ts): карьерные страницы компаний и Himalayas.
+  | 'greenhouse' | 'lever' | 'ashby' | 'himalayas'
 
 /**
  * Рынок (методология v2). Зарплаты двух рынков НЕ смешиваем: у СНГ значения
