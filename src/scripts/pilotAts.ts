@@ -29,7 +29,7 @@ loadEnvLocal()
 
 import * as fs from 'fs'
 import * as path from 'path'
-import { salaryUsdFor, midpoint, detectPeriod, TO_YEAR, type Period } from '../lib/calc/salaryPoint'
+import { salaryUsdFor, annualUsd, midpoint, detectPeriod, type Period } from '../lib/calc/salaryPoint'
 import { toUsd } from '../lib/fx'
 import { gradeBandFromText } from '../lib/calc/gradeBands'
 import type { RawVacancy, SourceName } from '../lib/sources/types'
@@ -163,14 +163,12 @@ function toRaw(m: Made): RawVacancy | null {
   const period = normPeriod(m.period)
   const mid = midpoint(salary)
   const usdMid = mid === null ? null : toUsd(mid, salary.currency)
-  let salaryUsd: number | null
+  // Явный период источника важнее угадывания (salaryPoint.annualUsd); без периода — salaryUsdFor.
+  const salaryUsd = period ? annualUsd(salary, period) : salaryUsdFor('international', salary, null)
   if (period && usdMid !== null) {
-    salaryUsd = usdMid * TO_YEAR[period]
     stats.periodChecked++
     const det = detectPeriod(usdMid)
     if (det !== null && det !== period) stats.periodMismatch++
-  } else {
-    salaryUsd = salaryUsdFor('international', salary, null)
   }
   const d = m.postedAt ? new Date(m.postedAt) : null
   return {
