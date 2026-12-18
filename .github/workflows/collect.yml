@@ -8,6 +8,10 @@ on:
   schedule:
     - cron: '0 3 * * *' # 06:00 по Москве
   workflow_dispatch: {}
+  # Первый запуск сразу после включения (и после правок сценария сбора).
+  push:
+    branches: [main]
+    paths: ['.github/workflows/collect.yml', 'src/scripts/collectToStore.ts', 'src/scripts/pilotAts.ts']
 
 concurrency:
   group: collect
