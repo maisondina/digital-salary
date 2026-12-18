@@ -39,6 +39,8 @@ import { getLevelDescriptions, flushLevelDescriptionsCache } from '../lib/extrac
 import type { RawVacancy } from '../lib/sources/types'
 import { USD_RUB, FX_DATE, FX_SOURCE } from '../lib/fx'
 import { salaryUsdFor } from '../lib/calc/salaryPoint'
+import { professionByTitle } from '../lib/extractors/titleRules'
+import { skillPremiums } from '../lib/calc/regression'
 
 // ── Настройки ───────────────────────────────────────────────────────────────
 
@@ -195,7 +197,23 @@ interface SkillJson {
   /** true — мало вакансий упомянули навык, описания уровней ориентировочные. */
   provisional: boolean
   levels: { basic: SkillLevelJson; confident: SkillLevelJson; expert: SkillLevelJson }
+  /**
+   * Подтверждённая надбавка: вакансии, где навык требуется, платят на pct больше
+   * (внутри той же профессии и грейда). Только если прошла поправку на
+   * множественность (q ≤ 0,1) и встречается у ≥ 15 работодателей. Иначе null.
+   */
+  premium: PremiumJson | null
 }
+export interface PremiumJson {
+  pct: number
+  low: number
+  high: number
+  vacancies: number
+  employers: number
+}
+
+/** Надбавки по всей выборке СНГ (все профессии разом, с поправкой на профессию и грейд). */
+let POOLED: Map<string, PremiumJson> = new Map()
 
 function slug(name: string): string {
   return name.toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/gi, '-').replace(/^-+|-+$/g, '')
@@ -267,6 +285,7 @@ async function buildProfessionJson(profession: string, confirmed: RawVacancy[], 
         frequency: Math.round(s.frequency * 1000) / 1000,
         provisional,
         levels: { basic: mk('basic', 'junior'), confident: mk('confident', 'middle'), expert: mk('expert', 'senior') },
+        premium: POOLED.get(s.name.toLowerCase()) ?? null,
       }
     }),
   )
@@ -304,7 +323,8 @@ async function buildProfessionJson(profession: string, confirmed: RawVacancy[], 
       fx_usd_rub: FX_USD_RUB,
       fx_date: FX_DATE,
       fx_source: FX_SOURCE,
-      methodology: 'v2',
+      methodology: 'v4',
+      classification: USE_RULES ? 'правила по названию вакансии (titleRules.ts)' : 'ИИ (classifyProfession.ts)',
     },
   }
   return { json, money: m, skillsCount: skills.length }
@@ -312,10 +332,12 @@ async function buildProfessionJson(profession: string, confirmed: RawVacancy[], 
 
 // ── main ──────────────────────────────────────────────────────────────────────
 
+const USE_RULES = process.argv.includes('--rules')
+
 async function main() {
   const onlyProf = arg('--prof')
   const dry = process.argv.includes('--dry')
-  const cacheOnly = process.argv.includes('--cache-only')
+  const cacheOnly = process.argv.includes('--cache-only') || USE_RULES // без ИИ — только кэш
   const targets = onlyProf ? [onlyProf] : PROFESSIONS
 
   console.log('\n=== Запись витрины (словарь навыков, методология v2) ===')
@@ -325,7 +347,7 @@ async function main() {
     console.error('❌ Копилка недоступна (SUPABASE_*). Сначала npm run check-db.')
     process.exit(1)
   }
-  if (!process.env.OPENAI_API_KEY && !cacheOnly) {
+  if (!process.env.OPENAI_API_KEY && !cacheOnly && !USE_RULES) {
     console.error('❌ Нет OPENAI_API_KEY — нужен для классификации. Или гони с --cache-only.')
     process.exit(1)
   }
@@ -359,7 +381,10 @@ async function main() {
   console.log(`② Кандидатов после сита релевантности: ${candidates.length}`)
 
   console.log(`③ Классификация ${candidates.length} кандидатов…`)
-  const verdict = await classifyAll(candidates, cacheOnly)
+  const verdict = USE_RULES
+    ? new Map(candidates.map((v) => [`${v.source}/${v.sourceId}`, professionByTitle(v.title)] as const))
+    : await classifyAll(candidates, cacheOnly)
+  if (USE_RULES) console.log('   (--rules: профессия по названию вакансии, без ИИ)')
   const byProfession = new Map<string, RawVacancy[]>()
   for (const v of candidates) {
     const p = verdict.get(`${v.source}/${v.sourceId}`)
@@ -367,6 +392,32 @@ async function main() {
     if (!byProfession.has(p)) byProfession.set(p, [])
     byProfession.get(p)!.push(v)
   }
+
+  // Надбавки навыков по всей выборке сразу: по одной профессии данных мало.
+  const pooledInput: RawVacancy[] = []
+  for (const [prof, vacs] of byProfession) {
+    for (const v of filterSalaryOutliers(catalogClean(vacs, prof)).kept) {
+      if (typeof v.salaryUsd === 'number' && v.salaryUsd > 0) pooledInput.push({ ...v, profession: prof })
+    }
+  }
+  const pooled = skillPremiums(pooledInput, {
+    useRegion: false,
+    extraControls: [(v) => v.profession, (v) => gradeBandOf(v) ?? 'unknown'],
+  })
+  POOLED = new Map()
+  if (pooled.ok) {
+    for (const p of pooled.premiums.filter((x) => x.significant)) {
+      POOLED.set(p.skill.toLowerCase(), {
+        pct: Math.round(p.pct * 100) / 100,
+        low: Math.round(p.pctLow * 100) / 100,
+        high: Math.round(p.pctHigh * 100) / 100,
+        vacancies: p.count,
+        employers: p.employers,
+      })
+    }
+  }
+  console.log(`   Надбавки (вся выборка, ${pooledInput.length} вак.): подтверждено ${POOLED.size} из ${pooled.ok ? pooled.premiums.length : 0} навыков`)
+  if (pooled.ok) for (const p of pooled.premiums.slice(0, 15)) console.log(`     ${p.skill.padEnd(28)} ${(p.pct * 100).toFixed(0).padStart(4)} %  t=${p.tStat.toFixed(1)}  q=${p.qValue.toFixed(2)}  работодателей ${p.employers}`)
 
   const dataDir = path.join(process.cwd(), 'src', 'data')
   console.log('\n④ Расчёт и запись витрины:')
