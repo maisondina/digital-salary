@@ -334,6 +334,13 @@ async function buildProfessionJson(profession: string, confirmed: RawVacancy[], 
 
 const USE_RULES = process.argv.includes('--rules')
 
+/**
+ * Теги, которые в СНГ обозначают отдельный рынок, а не навык. «Медиабаинг» —
+ * это в основном арбитраж трафика (гемблинг, нутра) с другими деньгами:
+ * 18.12.2026 он дал «+85 %», и это надбавка сегмента, а не умения. Не показываем.
+ */
+const SEGMENT_NOT_SKILL = new Set(['медиабаинг'])
+
 async function main() {
   const onlyProf = arg('--prof')
   const dry = process.argv.includes('--dry')
@@ -406,7 +413,7 @@ async function main() {
   })
   POOLED = new Map()
   if (pooled.ok) {
-    for (const p of pooled.premiums.filter((x) => x.significant)) {
+    for (const p of pooled.premiums.filter((x) => x.significant && !SEGMENT_NOT_SKILL.has(x.skill.toLowerCase()))) {
       POOLED.set(p.skill.toLowerCase(), {
         pct: Math.round(p.pct * 100) / 100,
         low: Math.round(p.pctLow * 100) / 100,

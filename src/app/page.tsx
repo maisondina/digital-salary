@@ -1,3 +1,5 @@
+'use client'
+
 import { Calculator, type Strings } from '@/components/Calculator'
 import type { ProfessionView, SkillView } from '@/lib/view'
 

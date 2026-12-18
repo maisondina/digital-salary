@@ -1,3 +1,5 @@
+'use client'
+
 import { Calculator, type Strings } from '@/components/Calculator'
 import type { ProfessionView, SkillView } from '@/lib/view'
 import intl from '@/data/intl.json'
@@ -93,8 +95,6 @@ const en: Strings = {
   money: usd,
   date: (iso) => (iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : ''),
 }
-
-export const metadata = { title: 'Digital Salary — what digital skills are worth' }
 
 export default function Page() {
   return (

@@ -15,12 +15,6 @@
       "remote_share": 0.93,
       "skills": [
         {
-          "id": "content-writing",
-          "name": "content writing",
-          "frequency": 0.185,
-          "premium": null
-        },
-        {
           "id": "ai",
           "name": "ai",
           "frequency": 0.079,
@@ -96,12 +90,6 @@
           "premium": null
         },
         {
-          "id": "editorial",
-          "name": "editorial",
-          "frequency": 0.103,
-          "premium": null
-        },
-        {
           "id": "content-strategy",
           "name": "content strategy",
           "frequency": 0.098,
@@ -132,18 +120,6 @@
           "premium": null
         },
         {
-          "id": "content-editing",
-          "name": "content editing",
-          "frequency": 0.067,
-          "premium": null
-        },
-        {
-          "id": "copy-editing",
-          "name": "copy editing",
-          "frequency": 0.064,
-          "premium": null
-        },
-        {
           "id": "peer-review",
           "name": "peer review",
           "frequency": 0.053,
@@ -169,32 +145,8 @@
           "premium": null
         },
         {
-          "id": "ux-writing",
-          "name": "ux writing",
-          "frequency": 0.5,
-          "premium": null
-        },
-        {
-          "id": "content-designer",
-          "name": "content designer",
-          "frequency": 0.4,
-          "premium": null
-        },
-        {
           "id": "cms",
           "name": "cms",
-          "frequency": 0.2,
-          "premium": null
-        },
-        {
-          "id": "content-design",
-          "name": "content design",
-          "frequency": 0.2,
-          "premium": null
-        },
-        {
-          "id": "user-experience-content-designer",
-          "name": "user experience content designer",
           "frequency": 0.2,
           "premium": null
         },
@@ -231,12 +183,6 @@
       },
       "remote_share": 0.82,
       "skills": [
-        {
-          "id": "content-marketing",
-          "name": "content marketing",
-          "frequency": 0.439,
-          "premium": null
-        },
         {
           "id": "content-strategy",
           "name": "content strategy",
@@ -307,30 +253,6 @@
       "remote_share": 0.85,
       "skills": [
         {
-          "id": "technical-writing",
-          "name": "technical writing",
-          "frequency": 0.217,
-          "premium": null
-        },
-        {
-          "id": "documentation",
-          "name": "documentation",
-          "frequency": 0.174,
-          "premium": null
-        },
-        {
-          "id": "technical-documentation",
-          "name": "technical documentation",
-          "frequency": 0.098,
-          "premium": null
-        },
-        {
-          "id": "documentation-engineer",
-          "name": "documentation engineer",
-          "frequency": 0.087,
-          "premium": null
-        },
-        {
           "id": "ai",
           "name": "ai",
           "frequency": 0.076,
@@ -349,20 +271,8 @@
           "premium": null
         },
         {
-          "id": "documentation-developer",
-          "name": "documentation developer",
-          "frequency": 0.065,
-          "premium": null
-        },
-        {
           "id": "html",
           "name": "html",
-          "frequency": 0.043,
-          "premium": null
-        },
-        {
-          "id": "technical-writing-jobs",
-          "name": "technical writing jobs",
           "frequency": 0.043,
           "premium": null
         }
@@ -382,21 +292,9 @@
       "remote_share": 0.84,
       "skills": [
         {
-          "id": "social-media-marketing",
-          "name": "social media marketing",
-          "frequency": 0.326,
-          "premium": null
-        },
-        {
           "id": "content-creation",
           "name": "content creation",
           "frequency": 0.274,
-          "premium": null
-        },
-        {
-          "id": "social-media",
-          "name": "social media",
-          "frequency": 0.239,
           "premium": null
         },
         {
@@ -457,12 +355,6 @@
       "remote_share": 0.87,
       "skills": [
         {
-          "id": "performance-marketing",
-          "name": "performance marketing",
-          "frequency": 0.327,
-          "premium": null
-        },
-        {
           "id": "growth",
           "name": "growth",
           "frequency": 0.227,
@@ -505,12 +397,6 @@
           "premium": null
         },
         {
-          "id": "paid-media",
-          "name": "paid media",
-          "frequency": 0.111,
-          "premium": null
-        },
-        {
           "id": "campaign-management",
           "name": "campaign management",
           "frequency": 0.099,
@@ -531,12 +417,6 @@
       },
       "remote_share": 0.9,
       "skills": [
-        {
-          "id": "seo",
-          "name": "seo",
-          "frequency": 0.5,
-          "premium": null
-        },
         {
           "id": "technical-seo",
           "name": "technical seo",

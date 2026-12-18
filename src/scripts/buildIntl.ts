@@ -64,7 +64,19 @@ function quantile(sorted: number[], p: number): number {
 }
 
 /** Теги-названия должностей у Himalayas и ATS («seo manager», «content strategist») — не навыки. */
-const ROLE_WORDS = /(manager|specialist|strategist|writer|editor|lead|director|coordinator|executive|creator|copywriter|marketer|associate|intern|head|officer|consultant|freelancer)$/
+const ROLE_WORDS = /(manager|specialist|strategist|writer|editor|lead|director|coordinator|executive|creator|copywriter|marketer|associate|intern|head|officer|consultant|freelancer|engineer|developer|designer|jobs)$/
+
+/** Самоназвание профессии — есть почти в каждой её вакансии и ничего не различает. */
+export const SELF_TAGS: Record<string, string[]> = {
+  'Копирайтер': ['copywriting', 'content writing', 'writing'],
+  'Редактор': ['editing', 'editorial', 'content editing', 'copy editing'],
+  'UX-редактор': ['ux writing', 'content design'],
+  'Контент-маркетолог': ['content marketing'],
+  'Технический писатель': ['technical writing', 'documentation', 'technical documentation'],
+  'SMM-специалист': ['social media', 'social media marketing'],
+  'Таргетолог': ['performance marketing', 'paid media'],
+  'SEO-специалист': ['seo'],
+}
 
 function norm(t: string): string {
   return t.toLowerCase().split('-').join(' ').split('_').join(' ').replace(/\s+/g, ' ').trim()
@@ -129,7 +141,8 @@ async function main() {
       .map((v) => v.salaryUsd as number)
       .sort((a, b) => a - b)
     const counts = new Map<string, number>()
-    for (const v of vacs) for (const s of v.skills) counts.set(s, (counts.get(s) ?? 0) + 1)
+    const self = new Set(SELF_TAGS[ru] ?? [])
+    for (const v of vacs) for (const s of v.skills) if (!self.has(s)) counts.set(s, (counts.get(s) ?? 0) + 1)
     const skills = [...counts.entries()]
       .sort((a, b) => b[1] - a[1])
       .slice(0, TOP_SKILLS)

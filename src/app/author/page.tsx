@@ -7,7 +7,7 @@ export default function AuthorPage() {
         {/* Навигация */}
         <nav className="flex items-center gap-4 mb-8">
           <Link href="/" className="text-blue-500 hover:underline text-sm">&larr; Калькулятор</Link>
-          <Link href="/about" className="text-blue-500 hover:underline text-sm">О проекте</Link>
+          <Link href="/about" className="text-blue-500 hover:underline text-sm">Как мы считаем</Link>
         </nav>
 
         <div className="bg-white rounded-3xl shadow-sm p-8">
@@ -38,8 +38,7 @@ export default function AuthorPage() {
           </p>
           <p className="text-gray-700 mb-4">
             Существующие калькуляторы зарплат либо слишком общие, либо основаны на опросах
-            (где люди часто завышают цифры). Я решила сделать инструмент на реальных данных
-            с SuperJob.
+            (где люди часто завышают цифры). Я решила сделать инструмент на реальных вакансиях.
           </p>
 
           <hr className="my-8 border-gray-100" />
@@ -85,7 +84,7 @@ export default function AuthorPage() {
         </div>
 
         <footer className="mt-8 text-center text-sm text-gray-400">
-          <p>Данные: SuperJob API</p>
+          <p>Данные: Hirify и карьерные страницы компаний</p>
         </footer>
       </div>
     </div>
