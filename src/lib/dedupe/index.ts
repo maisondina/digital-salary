@@ -34,6 +34,11 @@ import type { RawVacancy, SourceName } from '../sources/types'
 import { FX_TO_RUB, salaryPointRub } from '../filters/spam'
 
 const SOURCE_PRIORITY: Record<SourceName, number> = {
+  // Карьерные страницы компаний — первоисточник: вакансию публикует сам работодатель.
+  greenhouse: 6,
+  lever: 6,
+  ashby: 6,
+  himalayas: 4,
   hirify: 5, // основной агрегатор, данные чище и структурированнее всех — побеждает при дубле
   telegram: 3,
   hcareers: 2,

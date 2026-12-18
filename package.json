@@ -26,7 +26,8 @@
     "preview": "tsx src/scripts/previewFromStore.ts",
     "build-vitrina": "tsx src/scripts/buildVitrina.ts",
     "verify": "tsx src/scripts/verifyVitrina.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check": "tsc --noEmit -p . && vitest run && tsx src/scripts/verifyVitrina.ts"
   },
   "dependencies": {
     "next": "14.0.4",
