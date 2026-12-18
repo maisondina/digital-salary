@@ -34,6 +34,8 @@ export interface ProfessionView {
   skills: SkillView[]
   updatedAt: string
   source: string
+  /** За сколько дней собраны вакансии. */
+  windowDays: number
 }
 
 /**

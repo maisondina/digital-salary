@@ -41,6 +41,7 @@ function toView(d: Vitrina): ProfessionView | null {
     remoteShare: typeof r.remote_share === 'number' ? r.remote_share : null,
     skills,
     updatedAt: d.meta?.updated_at ?? '',
+    windowDays: d.meta?.demand_window_days ?? 180,
     source: 'Hirify',
   }
 }
@@ -64,6 +65,13 @@ const professions = FILES.map(([key, d]) => ({
 }))
 
 const nbsp = '\u00A0'
+function plural(n: number, one: string, few: string, many: string): string {
+  const m10 = n % 10
+  const m100 = n % 100
+  if (m10 === 1 && m100 !== 11) return one
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few
+  return many
+}
 const rub = (n: number) => `${n.toLocaleString('ru-RU')}${nbsp}₽`
 
 const ru: Strings = {
@@ -73,7 +81,7 @@ const ru: Strings = {
   professionLabel: 'Профессия',
   marketLabel: 'Рынок: СНГ',
   otherMarket: { href: '/en', label: 'Мировой рынок · English' },
-  rangeTitle: (n) => `Вилка рынка по ${n.toLocaleString('ru-RU')} вакансиям с${nbsp}зарплатой за последние полгода`,
+  rangeTitle: (n, m) => `Вилка рынка по ${n.toLocaleString('ru-RU')} вакансиям с${nbsp}зарплатой за последние ${m}${nbsp}${plural(m, 'месяц', 'месяца', 'месяцев')}`,
   low: 'Нижняя четверть',
   median: 'Середина рынка',
   high: 'Верхняя четверть',
@@ -91,8 +99,9 @@ const ru: Strings = {
   resultRange: (low, high) => `Скорее всего от ${low} до ${high}`,
   resultBecause: (names) => `Учли навыки с подтверждённой надбавкой: ${names}`,
   growTitle: 'Что поднимает зарплату',
+  growAllSelected: 'Все навыки с подтверждённой надбавкой у вас уже отмечены.',
   growEmpty:
-    'На вакансиях СНГ пока ни один навык не прошёл проверку. Надбавку показываем, только когда разница в зарплате не случайна. Данные собираются каждый день.',
+    'У этой профессии пока ни один навык не прошёл проверку. Надбавку показываем, только когда разница в зарплате не случайна. Данные собираются каждый день.',
   insufficient: (n) => `По этой профессии пока ${n} вакансий с${nbsp}зарплатой. Цифры покажем от ${MIN_SAMPLE}.`,
   small: 'мало данных, цифра неточная',
   footer: (source, date) => `Данные: ${source}. Обновлено ${date}`,

@@ -26,8 +26,12 @@ const NAMES: Record<string, string> = {
 type Any = any
 const data: Any = intl
 
+const ACRONYMS = new Set(['ai', 'seo', 'cms', 'html', 'css', 'sql', 'ux', 'ui', 'b2b', 'b2c', 'saas', 'crm', 'ppc', 'aeo', 'geo', 'api', 'kpi', 'roi'])
+
 function cap(s: string): string {
-  return s.length ? s[0].toUpperCase() + s.slice(1) : s
+  const words = s.split(' ').map((w) => (ACRONYMS.has(w) ? w.toUpperCase() : w))
+  const out = words.join(' ')
+  return out.length ? out[0].toUpperCase() + out.slice(1) : out
 }
 
 function toView(key: string): ProfessionView | null {
@@ -48,6 +52,7 @@ function toView(key: string): ProfessionView | null {
     remoteShare: typeof p.remote_share === 'number' ? p.remote_share : null,
     skills,
     updatedAt: data.meta?.updated_at ?? '',
+    windowDays: data.meta?.window_days ?? 180,
     source: (data.meta?.sources ?? []).join(', '),
   }
 }
@@ -68,7 +73,7 @@ const en: Strings = {
   professionLabel: 'Role',
   marketLabel: 'Market: international',
   otherMarket: { href: '/', label: 'CIS market · Русский' },
-  rangeTitle: (n) => `Market range from ${n.toLocaleString('en-US')} USD job postings with pay, last six months`,
+  rangeTitle: (n, m) => `Market range from ${n.toLocaleString('en-US')} USD job postings with pay, last ${m} months`,
   low: 'Lower quarter',
   median: 'Middle of the market',
   high: 'Upper quarter',
@@ -86,6 +91,7 @@ const en: Strings = {
   resultRange: (low, high) => `Most likely between ${low} and ${high}`,
   resultBecause: (names) => `Counted skills with a proven premium: ${names}`,
   growTitle: 'What raises pay',
+  growAllSelected: 'You have already ticked every skill with a proven premium.',
   growEmpty: 'No skill has passed the check for this role yet. We only show a premium when the pay gap is unlikely to be chance.',
   insufficient: (n) => `Only ${n} postings with pay in USD for this role so far. We show figures from ${MIN_SAMPLE}.`,
   small: 'small sample, figure is rough',

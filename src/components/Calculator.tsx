@@ -19,7 +19,7 @@ export interface Strings {
   professionLabel: string
   marketLabel: string
   otherMarket: { href: string; label: string }
-  rangeTitle: (sample: number) => string
+  rangeTitle: (sample: number, months: number) => string
   low: string
   median: string
   high: string
@@ -38,6 +38,7 @@ export interface Strings {
   resultBecause: (names: string) => string
   growTitle: string
   growEmpty: string
+  growAllSelected: string
   insufficient: (sample: number) => string
   small: string
   footer: (source: string, date: string) => string
@@ -123,21 +124,21 @@ export function Calculator({
             {/* Вилка рынка */}
             <section className="bg-white border rounded-2xl p-6 md:p-8">
               <div className="text-sm text-gray-500 mb-4">
-                {t.rangeTitle(view.sample)}
+                {t.rangeTitle(view.sample, Math.round(view.windowDays / 30))}
                 {view.sample < smallBelow ? <span className="ml-2 px-2 py-0.5 rounded bg-amber-50 text-amber-800">{t.small}</span> : null}
               </div>
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div>
-                  <div className="text-xs text-gray-500">{t.low}</div>
-                  <div className="text-2xl md:text-3xl tabular-nums">{t.money(view.p25)}</div>
-                </div>
-                <div>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-center">
+                <div className="col-span-2 md:col-span-1 md:order-2">
                   <div className="text-xs text-gray-500">{t.median}</div>
-                  <div className="text-3xl md:text-5xl tabular-nums text-blue-700">{t.money(view.median)}</div>
+                  <div className="text-4xl md:text-5xl tabular-nums text-blue-700 whitespace-nowrap">{t.money(view.median)}</div>
                 </div>
-                <div>
+                <div className="md:order-1">
+                  <div className="text-xs text-gray-500">{t.low}</div>
+                  <div className="text-xl md:text-3xl tabular-nums whitespace-nowrap">{t.money(view.p25)}</div>
+                </div>
+                <div className="md:order-3">
                   <div className="text-xs text-gray-500">{t.high}</div>
-                  <div className="text-2xl md:text-3xl tabular-nums">{t.money(view.p75)}</div>
+                  <div className="text-xl md:text-3xl tabular-nums whitespace-nowrap">{t.money(view.p75)}</div>
                 </div>
               </div>
               <div className="mt-2 text-center text-sm text-gray-500">{t.perPeriod}</div>
@@ -204,7 +205,9 @@ export function Calculator({
             <section className="mt-6 bg-white border rounded-2xl p-6 md:p-8">
               <div className="text-sm text-gray-500 mb-2">{t.growTitle}</div>
               {grow.length === 0 ? (
-                <div className="text-gray-600">{t.growEmpty}</div>
+                <div className="text-gray-600">
+                  {view.skills.some((s) => s.premium && s.premium.pct > 0) ? t.growAllSelected : t.growEmpty}
+                </div>
               ) : (
                 <ul className="space-y-1">
                   {grow.map((s) => (
