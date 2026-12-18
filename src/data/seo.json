@@ -1,15 +1,15 @@
 {
   "profession": "SEO-специалист",
-  "base_salary": 147300,
-  "description": "Медианная зарплата «SEO-специалист» (рынок СНГ) по 52 вакансиям с зарплатой",
+  "base_salary": 137500,
+  "description": "Медианная зарплата «SEO-специалист» (рынок СНГ) по 47 вакансиям с зарплатой",
   "regions": {
     "russia": {
       "name": "Вся Россия / СНГ",
-      "median_salary": 147300,
-      "p25_salary": 118500,
-      "p75_salary": 219700,
-      "vacancy_count": 52,
-      "remote_share": 0.6346153846153846,
+      "median_salary": 137500,
+      "p25_salary": 100000,
+      "p75_salary": 193800,
+      "vacancy_count": 47,
+      "remote_share": 0.5957446808510638,
       "window_days": 30,
       "small_sample_note": true,
       "sufficient": true
@@ -20,7 +20,7 @@
       "id": "аналитика",
       "name": "Аналитика",
       "icon": "📊",
-      "frequency": 0.356,
+      "frequency": 0.357,
       "provisional": false,
       "levels": {
         "basic": {
@@ -44,7 +44,7 @@
       "id": "работа-с-ии",
       "name": "Работа с ИИ",
       "icon": "🤖",
-      "frequency": 0.33,
+      "frequency": 0.333,
       "provisional": false,
       "levels": {
         "basic": {
@@ -68,7 +68,7 @@
       "id": "линкбилдинг",
       "name": "Линкбилдинг",
       "icon": "🔗",
-      "frequency": 0.178,
+      "frequency": 0.187,
       "provisional": false,
       "levels": {
         "basic": {
@@ -92,7 +92,7 @@
       "id": "английский-язык",
       "name": "Английский язык",
       "icon": "🌍",
-      "frequency": 0.084,
+      "frequency": 0.088,
       "provisional": false,
       "levels": {
         "basic": {
@@ -116,7 +116,7 @@
       "id": "контент-стратегия",
       "name": "Контент-стратегия",
       "icon": "🧭",
-      "frequency": 0.063,
+      "frequency": 0.07,
       "provisional": false,
       "levels": {
         "basic": {
@@ -137,58 +137,10 @@
       }
     },
     {
-      "id": "контент-менеджмент",
-      "name": "Контент-менеджмент",
-      "icon": "🗂️",
-      "frequency": 0.021,
-      "provisional": true,
-      "levels": {
-        "basic": {
-          "name": "Базовый",
-          "description": "Обновляю контент на сайте по заданным шаблонам и инструкциям.",
-          "salary_impact": null
-        },
-        "confident": {
-          "name": "Уверенный",
-          "description": "Самостоятельно управляю контентом сайта, улучшая его структуру и релевантность.",
-          "salary_impact": null
-        },
-        "expert": {
-          "name": "Экспертный",
-          "description": "Разрабатываю и внедряю стратегии контент-менеджмента для повышения SEO-эффективности.",
-          "salary_impact": null
-        }
-      }
-    },
-    {
-      "id": "ведение-соцсетей",
-      "name": "Ведение соцсетей",
-      "icon": "📱",
-      "frequency": 0.016,
-      "provisional": true,
-      "levels": {
-        "basic": {
-          "name": "Базовый",
-          "description": "Публикую контент в соцсетях по готовым шаблонам и инструкциям.",
-          "salary_impact": null
-        },
-        "confident": {
-          "name": "Уверенный",
-          "description": "Самостоятельно веду соцсети, создаю и публикую контент по плану.",
-          "salary_impact": null
-        },
-        "expert": {
-          "name": "Экспертный",
-          "description": "Разрабатываю стратегии ведения соцсетей для повышения SEO-эффективности.",
-          "salary_impact": null
-        }
-      }
-    },
-    {
       "id": "контент-маркетинг",
       "name": "Контент-маркетинг",
       "icon": "📈",
-      "frequency": 0.016,
+      "frequency": 0.018,
       "provisional": true,
       "levels": {
         "basic": {
@@ -209,37 +161,87 @@
       }
     },
     {
-      "id": "копирайтинг",
-      "name": "Копирайтинг",
-      "icon": "✍️",
-      "frequency": 0.016,
+      "id": "контент-менеджмент",
+      "name": "Контент-менеджмент",
+      "icon": "🗂️",
+      "frequency": 0.018,
       "provisional": true,
       "levels": {
         "basic": {
           "name": "Базовый",
-          "description": "Пишу простые SEO-тексты по заданным ключевым словам.",
+          "description": "Обновляю контент на сайте по заданным шаблонам и инструкциям.",
           "salary_impact": null
         },
         "confident": {
           "name": "Уверенный",
-          "description": "Создаю оптимизированные тексты, учитывая SEO-стратегию и аналитику.",
+          "description": "Самостоятельно управляю контентом сайта, улучшая его структуру и релевантность.",
           "salary_impact": null
         },
         "expert": {
           "name": "Экспертный",
-          "description": "Разрабатываю контент-стратегии для сложных SEO-проектов и международных рынков.",
+          "description": "Разрабатываю и внедряю стратегии контент-менеджмента для повышения SEO-эффективности.",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "tilda",
+      "name": "Tilda",
+      "icon": "🧱",
+      "frequency": 0.018,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Редактирую готовые страницы на Tilda и похожих конструкторах",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Собираю лендинги и страницы на конструкторах с нуля",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Делаю сложные страницы с анимацией и интеграциями на конструкторах",
+          "salary_impact": null
+        }
+      }
+    },
+    {
+      "id": "ведение-соцсетей",
+      "name": "Ведение соцсетей",
+      "icon": "📱",
+      "frequency": 0.012,
+      "provisional": true,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Публикую контент в соцсетях по готовым шаблонам и инструкциям.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Самостоятельно веду соцсети, создаю и публикую контент по плану.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю стратегии ведения соцсетей для повышения SEO-эффективности.",
           "salary_impact": null
         }
       }
     }
   ],
   "meta": {
-    "updated_at": "2026-06-15T04:29:59.118Z",
-    "total_vacancies": 191,
-    "money_vacancies": 52,
+    "updated_at": "2026-06-15T23:59:59.000Z",
+    "total_vacancies": 171,
+    "money_vacancies": 47,
     "data_source": "Hirify (копилка)",
     "demand_window_days": 180,
-    "fx_usd_rub": 95,
+    "fx_usd_rub": 83.3603,
+    "fx_date": "2026-12-16",
+    "fx_source": "ЦБ РФ, официальные курсы на 16.12.2026 (cbr.ru, через ppt.ru/currencies/16-12-2026)",
     "methodology": "v2"
   }
 }

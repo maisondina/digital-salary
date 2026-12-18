@@ -1,15 +1,15 @@
 {
   "profession": "Копирайтер",
-  "base_salary": 92600,
-  "description": "Медианная зарплата «Копирайтер» (рынок СНГ) по 40 вакансиям с зарплатой",
+  "base_salary": 80000,
+  "description": "Медианная зарплата «Копирайтер» (рынок СНГ) по 39 вакансиям с зарплатой",
   "regions": {
     "russia": {
       "name": "Вся Россия / СНГ",
-      "median_salary": 92600,
-      "p25_salary": 60000,
-      "p75_salary": 129500,
-      "vacancy_count": 40,
-      "remote_share": 0.6829268292682927,
+      "median_salary": 80000,
+      "p25_salary": 55000,
+      "p75_salary": 122500,
+      "vacancy_count": 39,
+      "remote_share": 0.65,
       "window_days": 30,
       "small_sample_note": true,
       "sufficient": true
@@ -20,7 +20,7 @@
       "id": "ведение-соцсетей",
       "name": "Ведение соцсетей",
       "icon": "📱",
-      "frequency": 0.46,
+      "frequency": 0.473,
       "provisional": false,
       "levels": {
         "basic": {
@@ -44,7 +44,7 @@
       "id": "работа-с-ии",
       "name": "Работа с ИИ",
       "icon": "🤖",
-      "frequency": 0.233,
+      "frequency": 0.234,
       "provisional": false,
       "levels": {
         "basic": {
@@ -68,7 +68,7 @@
       "id": "сторителлинг",
       "name": "Сторителлинг",
       "icon": "📖",
-      "frequency": 0.158,
+      "frequency": 0.159,
       "provisional": false,
       "levels": {
         "basic": {
@@ -92,7 +92,7 @@
       "id": "seo",
       "name": "SEO",
       "icon": "🔍",
-      "frequency": 0.153,
+      "frequency": 0.149,
       "provisional": false,
       "levels": {
         "basic": {
@@ -116,7 +116,7 @@
       "id": "создание-контента",
       "name": "Создание контента",
       "icon": "🎬",
-      "frequency": 0.149,
+      "frequency": 0.144,
       "provisional": false,
       "levels": {
         "basic": {
@@ -164,7 +164,7 @@
       "id": "английский-язык",
       "name": "Английский язык",
       "icon": "🌍",
-      "frequency": 0.099,
+      "frequency": 0.104,
       "provisional": false,
       "levels": {
         "basic": {
@@ -185,34 +185,10 @@
       }
     },
     {
-      "id": "контент-стратегия",
-      "name": "Контент-стратегия",
-      "icon": "🧭",
-      "frequency": 0.084,
-      "provisional": false,
-      "levels": {
-        "basic": {
-          "name": "Базовый",
-          "description": "Создаю простые контент-планы и пишу тексты по заданным темам.",
-          "salary_impact": null
-        },
-        "confident": {
-          "name": "Уверенный",
-          "description": "Разрабатываю контент-стратегии и координирую их реализацию в команде.",
-          "salary_impact": null
-        },
-        "expert": {
-          "name": "Экспертный",
-          "description": "Определяю долгосрочные контент-стратегии и адаптирую их под изменения рынка.",
-          "salary_impact": null
-        }
-      }
-    },
-    {
       "id": "email-маркетинг",
       "name": "Email-маркетинг",
       "icon": "✉️",
-      "frequency": 0.084,
+      "frequency": 0.09,
       "provisional": false,
       "levels": {
         "basic": {
@@ -231,15 +207,41 @@
           "salary_impact": null
         }
       }
+    },
+    {
+      "id": "контент-менеджмент",
+      "name": "Контент-менеджмент",
+      "icon": "🗂️",
+      "frequency": 0.085,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Публикую статьи и тексты на различных платформах по готовым ТЗ.",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Самостоятельно управляю контентом на сайте и в соцсетях, адаптирую под разные форматы.",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Разрабатываю и реализую контент-стратегии, координирую работу с экспертами и авторами.",
+          "salary_impact": null
+        }
+      }
     }
   ],
   "meta": {
-    "updated_at": "2026-06-15T04:29:50.126Z",
-    "total_vacancies": 202,
-    "money_vacancies": 40,
+    "updated_at": "2026-06-15T23:59:59.000Z",
+    "total_vacancies": 201,
+    "money_vacancies": 39,
     "data_source": "Hirify (копилка)",
     "demand_window_days": 180,
-    "fx_usd_rub": 95,
+    "fx_usd_rub": 83.3603,
+    "fx_date": "2026-12-16",
+    "fx_source": "ЦБ РФ, официальные курсы на 16.12.2026 (cbr.ru, через ppt.ru/currencies/16-12-2026)",
     "methodology": "v2"
   }
 }
