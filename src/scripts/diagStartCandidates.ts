@@ -23,8 +23,9 @@ import { lookupSkill } from '../lib/skills/catalog'
 import { filterSalaryOutliers } from '../lib/filters/outliers'
 import { gradeBandOf } from '../lib/calc/gradeBands'
 import type { RawVacancy } from '../lib/sources/types'
+import { USD_RUB } from '../lib/fx'
 
-const FX = 95
+const FX = USD_RUB
 const kr = (usd: number) => `${Math.round((usd * FX) / 1000)}k₽`
 const sal = (v: RawVacancy) => v.salaryUsd as number
 const hasSal = (v: RawVacancy) => typeof v.salaryUsd === 'number' && (v.salaryUsd as number) > 0

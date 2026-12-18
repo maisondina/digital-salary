@@ -46,6 +46,7 @@ import type {
   Currency,
   Market,
 } from './types'
+import { salaryUsdFor } from '../calc/salaryPoint'
 
 const BASE_URL = process.env.HIRIFY_API_BASE_URL || 'https://api.hirify.me/api'
 
@@ -192,13 +193,15 @@ function toRawVacancy(
   // Нет зарплаты: для медианы такая вакансия бесполезна — отбрасываем. Но если
   // includeNoSalary, оставляем (salaryUsd=null) для анализа навыков.
   if (!hasSalary && !includeNoSalary) return null
-  const salaryUsd = hasSalary ? rawUsd : null
 
   const salary: Salary = {
     from: s && typeof s.min === 'number' ? s.min : null,
     to: s && typeof s.max === 'number' ? s.max : null,
     currency: normalizeCurrency(s?.currency),
   }
+  // Точку считаем сами из вилки: период salary_in_usd у Hirify менялся
+  // (в декабре 2026 — месячная сумма от годовой вилки). См. calc/salaryPoint.ts.
+  const salaryUsd = hasSalary ? salaryUsdFor(market, salary, rawUsd) : null
 
   const employer =
     typeof v.company_title === 'string' && v.company_title.trim() ? v.company_title.trim() : null

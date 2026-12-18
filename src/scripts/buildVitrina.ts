@@ -37,10 +37,13 @@ import { skillPremiumsByGrade, gradeBandOf, type GradeBand } from '../lib/calc/g
 import { lookupSkill, normSkill } from '../lib/skills/catalog'
 import { getLevelDescriptions, flushLevelDescriptionsCache } from '../lib/extractors/skillLevelDescriptions'
 import type { RawVacancy } from '../lib/sources/types'
+import { USD_RUB, FX_DATE, FX_SOURCE } from '../lib/fx'
+import { salaryUsdFor } from '../lib/calc/salaryPoint'
 
 // ── Настройки ───────────────────────────────────────────────────────────────
 
-const FX_USD_RUB = 95
+// Курс — только из src/lib/fx.ts (дата и источник там же).
+const FX_USD_RUB = USD_RUB
 
 const PROFESSIONS = [
   'Копирайтер',
@@ -299,6 +302,8 @@ async function buildProfessionJson(profession: string, confirmed: RawVacancy[], 
       data_source: 'Hirify (копилка)',
       demand_window_days: DEMAND_WINDOW_DAYS,
       fx_usd_rub: FX_USD_RUB,
+      fx_date: FX_DATE,
+      fx_source: FX_SOURCE,
       methodology: 'v2',
     },
   }
@@ -328,7 +333,9 @@ async function main() {
 
   const now = Date.now()
 
-  const all = await readVacancies({ market: 'cis', sinceDays: DEMAND_WINDOW_DAYS, withSalaryOnly: false })
+  const raw = await readVacancies({ market: 'cis', sinceDays: DEMAND_WINDOW_DAYS, withSalaryOnly: false })
+  // В базе salary_usd записан по курсу Hirify — пересчитываем из исходной рублёвой вилки.
+  const all = raw.map((v) => ({ ...v, salaryUsd: v.salaryUsd == null ? null : salaryUsdFor('cis', v.salary, v.salaryUsd) }))
   console.log(`① Прочитано из копилки (СНГ, ≤${DEMAND_WINDOW_DAYS} дн.): ${all.length}`)
   if (all.length === 0) {
     console.error('   Копилка пуста — сначала npm run collect.')

@@ -22,6 +22,7 @@ import { loadEnvLocal } from '../lib/env'
 loadEnvLocal()
 
 import { MARKET_BOUNDS } from '../lib/calc/marketStats'
+import { USD_RUB } from '../lib/fx'
 
 const BASE = process.env.HIRIFY_API_BASE_URL || 'https://api.hirify.me/api'
 const KEY = process.env.HIRIFY_API_KEY || ''
@@ -137,7 +138,7 @@ async function main() {
   if (noDate) console.log(`   (без даты: ${noDate} — в разбивку не вошли)`)
 
   const bounds = MARKET_BOUNDS.cis
-  const fx = 95
+  const fx = USD_RUB
 
   console.log('\nРазбивка по возрасту (по updated_at):')
   console.log('   группа            всего   с зарплатой   медиана $/мес   ≈ ₽')

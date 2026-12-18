@@ -47,6 +47,7 @@ function gauss(sd: number): number {
   return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2) * sd
 }
 
+let employerSeq = 0
 function mk(opts: {
   salaryUsd: number
   skills?: string[]
@@ -60,7 +61,7 @@ function mk(opts: {
     profession: 'Тест',
     professionRaw: 'Тест',
     title: 'Тест',
-    employer: 'X',
+    employer: `E${++employerSeq}`, // разные работодатели: правило «≥ 15 работодателей»
     salary: { from: null, to: null, currency: 'USD' },
     location: { city: null, country: opts.country ?? 'RU', remote: opts.remote ?? false },
     skills: opts.skills ?? [],

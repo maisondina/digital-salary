@@ -26,21 +26,14 @@
  */
 
 import type { RawVacancy } from '../sources/types'
+import { RUB_PER } from '../fx'
 
 /**
- * Грубый курс к рублю на май 2026. Используется ТОЛЬКО для спам-фильтра
+ * Курс к рублю — из src/lib/fx.ts (раньше был свой, на май 2026). Используется ТОЛЬКО для спам-фильтра
  * (оценка выбросов и сравнение с медианой). Реальная медиана по выборке
  * считается в RUB-подвыборке, валютные — параллельно, см. calc.
  */
-export const FX_TO_RUB: Record<string, number> = {
-  RUB: 1,
-  USD: 90,
-  USDT: 90,
-  EUR: 100,
-  KZT: 0.2,
-  BYN: 28,
-  UAH: 2.2,
-}
+export const FX_TO_RUB: Record<string, number> = RUB_PER
 
 /**
  * Что мы считаем «точкой» вилки для арифметики. Методология v2:

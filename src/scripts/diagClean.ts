@@ -9,8 +9,9 @@ import { readVacancies } from '../lib/db/vacancyStore'
 import { classifyProfession } from '../lib/extractors/classifyProfession'
 import { lookupSkill } from '../lib/skills/catalog'
 import type { RawVacancy } from '../lib/sources/types'
+import { USD_RUB } from '../lib/fx'
 
-const FX = 95
+const FX = USD_RUB
 const k = (u: number) => `${Math.round((u * FX) / 1000)}k₽`
 const median = (xs: number[]) => {
   if (!xs.length) return 0

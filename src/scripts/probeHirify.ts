@@ -35,6 +35,7 @@ import {
   type SkillLevel,
 } from '../lib/extractors/extractSkillLevel'
 import type { RawVacancy } from '../lib/sources/types'
+import { USD_RUB } from '../lib/fx'
 
 const BASE = process.env.HIRIFY_API_BASE_URL || 'https://api.hirify.me/api'
 const KEY = process.env.HIRIFY_API_KEY || ''
@@ -290,7 +291,7 @@ async function main() {
     console.log('   Нет подтверждённых вакансий — расчёт пропущен.')
   } else {
     const stats = computeMarketStats(confirmedVacancies, 'cis')
-    const fx = 95 // грубый курс ₽/$ только для наглядности
+    const fx = USD_RUB // грубый курс ₽/$ только для наглядности
     const rub = (usd: number) => (Math.round((usd * fx) / 100) * 100).toLocaleString('ru-RU')
     console.log(`   Вакансий в расчёте: ${stats.sampleSize} (после границ выбросов)`)
     console.log(`   p25:    $${stats.p25}/мес  (≈ ${rub(stats.p25)} ₽)`)

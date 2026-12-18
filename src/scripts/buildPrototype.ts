@@ -29,8 +29,9 @@ import { gradeBandOf } from '../lib/calc/gradeBands'
 import { filterSalaryOutliers } from '../lib/filters/outliers'
 import { gradeLadderMultipliers, type LevelMultipliers } from '../lib/calc/skillPricing'
 import type { RawVacancy } from '../lib/sources/types'
+import { USD_RUB } from '../lib/fx'
 
-const FX = 95
+const FX = USD_RUB
 const TOP_N = 9
 const PROF_FILE: Record<string, string> = {
   'SMM-специалист': 'smm.json',

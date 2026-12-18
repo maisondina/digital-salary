@@ -32,8 +32,9 @@ import {
 import { cleanVacancySkills, uniqueSkillKeys } from '../lib/calc/skillRanking'
 import { computeProfession } from '../lib/calc/computeProfession'
 import type { RawVacancy } from '../lib/sources/types'
+import { USD_RUB } from '../lib/fx'
 
-const FX = 95
+const FX = USD_RUB
 const rub = (usd: number) => (Math.round((usd * FX) / 100) * 100).toLocaleString('ru-RU')
 
 function arg(flag: string): string | null {

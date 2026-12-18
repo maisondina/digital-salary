@@ -16,8 +16,9 @@ import { lookupSkill } from '../lib/skills/catalog'
 import { skillPremiums } from '../lib/calc/regression'
 import { gradeBandOf } from '../lib/calc/gradeBands'
 import type { RawVacancy } from '../lib/sources/types'
+import { USD_RUB } from '../lib/fx'
 
-const FX = 95 // usd→rub только для читаемости вывода по СНГ
+const FX = USD_RUB // usd→rub только для читаемости вывода по СНГ
 const PROFS = ['SMM-специалист', 'Таргетолог', 'Копирайтер', 'SEO-специалист']
 
 const median = (xs: number[]) => {

@@ -191,6 +191,43 @@ export interface SkillPremium {
    * И count ≥ MIN_SKILL_SAMPLE. Незначимые/редкие — это шум.
    */
   significant: boolean
+  /** Сколько разных работодателей в вакансиях с навыком. */
+  employers: number
+  /** Двусторонний p по t (нормальное приближение). */
+  pValue: number
+  /** q-значение Бенджамини–Хохберга по всем навыкам этого прогона. */
+  qValue: number
+}
+
+/** Порог доли ложных открытий для показа надбавки. */
+export const FDR_Q = 0.1
+/** Минимум разных работодателей у навыка, чтобы показать надбавку. */
+export const MIN_SKILL_EMPLOYERS = 15
+
+/** Φ(x) — функция стандартного нормального распределения (Abramowitz–Stegun 7.1.26). */
+export function normCdf(x: number): number {
+  const z = Math.abs(x) / Math.SQRT2
+  const t = 1 / (1 + 0.3275911 * z)
+  const erf = 1 - (((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t) * Math.exp(-z * z)
+  return x >= 0 ? (1 + erf) / 2 : (1 - erf) / 2
+}
+
+export function twoSidedP(t: number): number {
+  return 2 * (1 - normCdf(Math.abs(t)))
+}
+
+/** q-значения Бенджамини–Хохберга в исходном порядке. */
+export function benjaminiHochberg(ps: number[]): number[] {
+  const m = ps.length
+  const order = ps.map((p, i) => [p, i] as const).sort((a, b) => a[0] - b[0])
+  const q = new Array<number>(m).fill(1)
+  let prev = 1
+  for (let r = m - 1; r >= 0; r--) {
+    const [p, i] = order[r]
+    prev = Math.min(prev, (p * m) / (r + 1))
+    q[i] = Math.min(1, prev)
+  }
+  return q
 }
 
 export interface RegressionResult {
@@ -219,6 +256,8 @@ interface BuildOptions {
   includeMin?: number
   /** Порог показа навыка пользователю. По умолчанию MIN_SKILL_SAMPLE. */
   reportMin?: number
+  /** Минимум разных работодателей у навыка для показа. По умолчанию MIN_SKILL_EMPLOYERS. */
+  minEmployers?: number
   /** Учитывать ли регион (страну) как поправку. По умолчанию true. */
   useRegion?: boolean
   /** Учитывать ли формат (удалёнка) как поправку. По умолчанию true. */
@@ -247,6 +286,7 @@ export function skillPremiums(
 ): RegressionResult {
   const includeMin = options.includeMin ?? MIN_SKILL_INCLUDE
   const reportMin = options.reportMin ?? MIN_SKILL_SAMPLE
+  const minEmployers = options.minEmployers ?? MIN_SKILL_EMPLOYERS
   const useRegion = options.useRegion ?? true
   const useRemote = options.useRemote ?? true
 
@@ -263,6 +303,9 @@ export function skillPremiums(
   const skillCount = new Map<string, number>()
   const skillSamples = new Map<string, Map<string, number>>() // ключ → {написание → счётчик}
   const rowSkills: Array<Set<string>> = []
+  // Разные работодатели у навыка: 39 вакансий от 22 компаний — не 39 независимых наблюдений.
+  // Вакансия без работодателя считается отдельным работодателем.
+  const skillEmployers = new Map<string, Set<string>>()
   for (const v of rows) {
     const set = new Set<string>()
     for (const raw of v.skills) {
@@ -273,7 +316,12 @@ export function skillPremiums(
       samples.set(raw, (samples.get(raw) ?? 0) + 1)
       skillSamples.set(key, samples)
     }
-    for (const key of set) skillCount.set(key, (skillCount.get(key) ?? 0) + 1)
+    for (const key of set) {
+      skillCount.set(key, (skillCount.get(key) ?? 0) + 1)
+      const emps = skillEmployers.get(key) ?? new Set<string>()
+      emps.add(v.employer ? v.employer.trim().toLowerCase() : `?${v.source}/${v.sourceId}`)
+      skillEmployers.set(key, emps)
+    }
     rowSkills.push(set)
   }
 
@@ -416,9 +464,14 @@ export function skillPremiums(
       }
     }
 
+    const employers = skillEmployers.get(key)?.size ?? 0
+    // Предварительно; окончательное решение — после поправки на множественность (ниже).
     const significant = Math.abs(t) > Z_95 && count >= reportMin
 
     premiums.push({
+      employers,
+      pValue: twoSidedP(t),
+      qValue: 1,
       skill: name,
       count,
       pct: Math.exp(b) - 1,
@@ -428,6 +481,16 @@ export function skillPremiums(
       significant,
     })
   }
+
+  // Поправка на множественность: проверяем сразу десятки навыков, и при
+  // пороге p < 0,05 один-два «значимых» почти неизбежно выпадут случайно.
+  // Бенджамини–Хохберг: показываем навык, только если q ≤ FDR_Q, и надбавка
+  // подтверждена у ≥ MIN_SKILL_EMPLOYERS разных работодателей.
+  const qs = benjaminiHochberg(premiums.map((p) => p.pValue))
+  premiums.forEach((p, i) => {
+    p.qValue = qs[i]
+    p.significant = p.significant && p.qValue <= FDR_Q && p.employers >= minEmployers
+  })
 
   // Сортируем по частоте — популярные навыки сверху (как в методологии).
   premiums.sort((a, b) => b.count - a.count)

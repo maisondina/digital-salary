@@ -15,8 +15,9 @@ import { lookupSkill } from '../lib/skills/catalog'
 import { gradeBandOf } from '../lib/calc/gradeBands'
 import { computeSkillAvgPremiums, combinePremiums } from '../lib/calc/skillPremiumAvg'
 import type { RawVacancy } from '../lib/sources/types'
+import { USD_RUB } from '../lib/fx'
 
-const FX = 95
+const FX = USD_RUB
 const k = (usd: number) => `${Math.round((usd * FX) / 1000)}k₽`
 const median = (xs: number[]) => {
   if (!xs.length) return 0
