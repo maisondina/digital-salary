@@ -23,10 +23,21 @@ import { computeMarketStats, MIN_MARKET_SAMPLE, SMALL_SAMPLE_NOTE_BELOW, type Ma
 import { skillPremiums, type SkillPremium } from './regression'
 import { rankSkills, type RankedSkill, type SkillOverride } from './skillRanking'
 
-/** Шаги адаптивного денежного окна (дни). Берём первое, где набирается порог. */
-export const MONEY_WINDOWS = [30, 60, 90, 180]
-/** Окно спроса на навык (популярность/уровень/сила) — фиксированное. */
-export const DEMAND_WINDOW_DAYS = 180
+/**
+ * Окно спроса и самое широкое денежное окно (дни). По умолчанию 180; можно
+ * расширить через VITRINA_WINDOW_DAYS — так сделано 18.12.2026, когда в базе
+ * оказалась дыра за август–октябрь (сбор не работал) и 180 дней давали
+ * случайные выборки по 8–17 вакансий.
+ */
+export const DEMAND_WINDOW_DAYS = Number(process.env.VITRINA_WINDOW_DAYS) > 0 ? Number(process.env.VITRINA_WINDOW_DAYS) : 180
+/** Шаги адаптивного денежного окна (дни). Берём первое, где набирается MONEY_TARGET. */
+export const MONEY_WINDOWS = [...new Set([30, 60, 90, 180, DEMAND_WINDOW_DAYS])].filter((w) => w <= DEMAND_WINDOW_DAYS).sort((a, b) => a - b)
+/**
+ * Сколько вакансий с зарплатой стараемся набрать, расширяя окно. Раньше окно
+ * останавливалось на первых 5 вакансиях (порог показа) — и медиана считалась
+ * по 5–8 точкам при сотнях доступных за более длинный срок.
+ */
+export const MONEY_TARGET = 30
 
 function ageDays(v: RawVacancy, now: number): number {
   if (!v.postedAt) return Infinity
@@ -67,7 +78,7 @@ export interface ProfessionResult {
 export function pickMoneyWindow(
   salaried: RawVacancy[],
   now = Date.now(),
-  minSample = MIN_MARKET_SAMPLE,
+  minSample = Math.max(MIN_MARKET_SAMPLE, MONEY_TARGET),
 ): { windowDays: number; vacancies: RawVacancy[] } {
   let last: { windowDays: number; vacancies: RawVacancy[] } = { windowDays: MONEY_WINDOWS[0], vacancies: [] }
   for (const w of MONEY_WINDOWS) {

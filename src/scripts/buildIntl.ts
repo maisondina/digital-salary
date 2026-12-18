@@ -27,7 +27,7 @@ import { skillPremiums } from '../lib/calc/regression'
 import type { RawVacancy } from '../lib/sources/types'
 
 const WINDOW_DAYS = 180
-const MIN_SAMPLE = 30
+const MIN_SAMPLE = 5 // как в русской версии; до 30 — пометка «мало данных»
 const TOP_SKILLS = 9
 const MIN_USD = 15_000
 const MAX_USD = 600_000
@@ -63,6 +63,9 @@ function quantile(sorted: number[], p: number): number {
   return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo)
 }
 
+/** Теги-названия должностей у Himalayas и ATS («seo manager», «content strategist») — не навыки. */
+const ROLE_WORDS = /(manager|specialist|strategist|writer|editor|lead|director|coordinator|executive|creator|copywriter|marketer|associate|intern|head|officer|consultant|freelancer)$/
+
 function norm(t: string): string {
   return t.toLowerCase().split('-').join(' ').split('_').join(' ').replace(/\s+/g, ' ').trim()
 }
@@ -84,7 +87,7 @@ async function main() {
   for (const v of all) {
     const p = professionByTitle(v.title)
     if (!p) continue
-    const skills = [...new Set(v.skills.map(norm))].filter((s) => s && !NOT_SKILLS.has(s))
+    const skills = [...new Set(v.skills.map(norm))].filter((s) => s && !NOT_SKILLS.has(s) && !ROLE_WORDS.test(s))
     if (!byProf.has(p)) byProf.set(p, [])
     byProf.get(p)!.push({ ...v, profession: p, skills })
   }
