@@ -1,16 +1,16 @@
 {
   "profession": "Таргетолог",
-  "base_salary": 100000,
-  "description": "Медианная зарплата «Таргетолог» (рынок СНГ) по 47 вакансиям с зарплатой",
+  "base_salary": 87900,
+  "description": "Медианная зарплата «Таргетолог» (рынок СНГ) по 30 вакансиям с зарплатой",
   "regions": {
     "russia": {
       "name": "Вся Россия / СНГ",
-      "median_salary": 100000,
-      "p25_salary": 71800,
-      "p75_salary": 177100,
-      "vacancy_count": 47,
-      "remote_share": 0.45098039215686275,
-      "window_days": 30,
+      "median_salary": 87900,
+      "p25_salary": 41800,
+      "p75_salary": 143100,
+      "vacancy_count": 30,
+      "remote_share": 0.7142857142857143,
+      "window_days": 180,
       "small_sample_note": true,
       "sufficient": true
     }
@@ -20,228 +20,256 @@
       "id": "таргет-в-meta",
       "name": "Таргет в Meta",
       "icon": "🎯",
-      "frequency": 0.557,
+      "frequency": 0.507,
       "provisional": false,
       "levels": {
         "basic": {
           "name": "Базовый",
-          "description": "Запускаю и оптимизирую простые кампании в Facebook Ads.",
+          "description": "Запускаю простые кампании по готовым настройкам",
           "salary_impact": null
         },
         "confident": {
           "name": "Уверенный",
-          "description": "Самостоятельно управляю воронкой и провожу сплит-тесты в Facebook Ads.",
+          "description": "Самостоятельно веду рекламу: аудитории, креативы, оптимизация бюджета",
           "salary_impact": null
         },
         "expert": {
           "name": "Экспертный",
-          "description": "Разрабатываю стратегии масштабирования и управляю сложными кампаниями в Facebook Ads.",
+          "description": "Масштабирую кампании под окупаемость, тестирую связки и стратегии",
           "salary_impact": null
         }
-      }
+      },
+      "premium": null
     },
     {
       "id": "медиабаинг",
       "name": "Медиабаинг",
       "icon": "💸",
-      "frequency": 0.543,
+      "frequency": 0.495,
       "provisional": false,
       "levels": {
         "basic": {
           "name": "Базовый",
-          "description": "Настраиваю и веду простые рекламные кампании в Facebook Ads.",
+          "description": "Закупаю простые размещения по готовому плану",
           "salary_impact": null
         },
         "confident": {
           "name": "Уверенный",
-          "description": "Самостоятельно закупаю и оптимизирую трафик через Facebook и TikTok Ads.",
+          "description": "Закупаю рекламу на разных площадках, слежу за ценой результата",
           "salary_impact": null
         },
         "expert": {
           "name": "Экспертный",
-          "description": "Руководствуюсь стратегией, управляю крупными бюджетами и командой медиабайеров.",
+          "description": "Управляю закупкой трафика под окупаемость в больших объёмах",
           "salary_impact": null
         }
+      },
+      "premium": {
+        "pct": 0.85,
+        "low": 0.46,
+        "high": 1.36,
+        "vacancies": 41,
+        "employers": 41
       }
     },
     {
       "id": "перформанс-маркетинг",
       "name": "Перформанс-маркетинг",
       "icon": "📐",
-      "frequency": 0.457,
+      "frequency": 0.408,
       "provisional": false,
       "levels": {
         "basic": {
           "name": "Базовый",
-          "description": "Запускаю и оптимизирую простые кампании в Facebook Ads.",
+          "description": "Понимаю, как реклама привязывается к измеримому результату",
           "salary_impact": null
         },
         "confident": {
           "name": "Уверенный",
-          "description": "Самостоятельно управляю воронкой и анализирую результаты кампаний.",
+          "description": "Веду кампании с упором на конверсии и стоимость результата",
           "salary_impact": null
         },
         "expert": {
           "name": "Экспертный",
-          "description": "Разрабатываю стратегии масштабирования и управляю сложными проектами в перформанс-маркетинге.",
+          "description": "Выстраиваю перформанс-маркетинг под бизнес-метрики и окупаемость",
           "salary_impact": null
         }
+      },
+      "premium": {
+        "pct": 0.3,
+        "low": 0.06,
+        "high": 0.6,
+        "vacancies": 62,
+        "employers": 62
       }
     },
     {
       "id": "ведение-соцсетей",
       "name": "Ведение соцсетей",
       "icon": "📱",
-      "frequency": 0.261,
+      "frequency": 0.224,
       "provisional": false,
       "levels": {
         "basic": {
           "name": "Базовый",
-          "description": "Веду соцсети, публикую контент по готовому плану.",
+          "description": "Публикую посты по готовому плану и отвечаю на комментарии",
           "salary_impact": null
         },
         "confident": {
           "name": "Уверенный",
-          "description": "Самостоятельно разрабатываю контент-план и публикую посты в соцсетях.",
+          "description": "Веду аккаунты самостоятельно: контент-план, тексты, оформление, вовлечённость",
           "salary_impact": null
         },
         "expert": {
           "name": "Экспертный",
-          "description": "Анализирую эффективность контента и корректирую стратегию ведения соцсетей.",
+          "description": "Строю стратегию присутствия в соцсетях, расту аудиторию и показатели, веду команду",
           "salary_impact": null
         }
-      }
+      },
+      "premium": null
     },
     {
       "id": "аналитика",
       "name": "Аналитика",
       "icon": "📊",
-      "frequency": 0.222,
+      "frequency": 0.185,
       "provisional": false,
       "levels": {
         "basic": {
           "name": "Базовый",
-          "description": "Собираю и анализирую базовые метрики рекламных кампаний.",
+          "description": "Смотрю базовые метрики и читаю готовые отчёты",
           "salary_impact": null
         },
         "confident": {
           "name": "Уверенный",
-          "description": "Самостоятельно оцениваю эффективность кампаний и оптимизирую их по ключевым метрикам.",
+          "description": "Анализирую показатели, строю и проверяю гипотезы по данным",
           "salary_impact": null
         },
         "expert": {
           "name": "Экспертный",
-          "description": "Разрабатываю сложные аналитические модели для повышения эффективности маркетинга.",
+          "description": "Настраиваю аналитику и воронки, принимаю решения на данных",
           "salary_impact": null
         }
+      },
+      "premium": {
+        "pct": 0.23,
+        "low": 0.1,
+        "high": 0.37,
+        "vacancies": 150,
+        "employers": 146
       }
     },
     {
       "id": "google-ads",
       "name": "Google Ads",
       "icon": "🔵",
-      "frequency": 0.134,
+      "frequency": 0.154,
       "provisional": false,
       "levels": {
         "basic": {
           "name": "Базовый",
-          "description": "Запускаю и оптимизирую простые рекламные кампании в Google Ads.",
+          "description": "Запускаю простые кампании в Google Ads по шаблону",
           "salary_impact": null
         },
         "confident": {
           "name": "Уверенный",
-          "description": "Самостоятельно веду и оптимизирую рекламные кампании в Google Ads.",
+          "description": "Веду кампании в Google Ads и оптимизирую их по показателям",
           "salary_impact": null
         },
         "expert": {
           "name": "Экспертный",
-          "description": "Разрабатываю стратегии и масштабирую сложные кампании в Google Ads.",
+          "description": "Строю стратегию в Google Ads под цели и окупаемость",
           "salary_impact": null
         }
-      }
-    },
-    {
-      "id": "лидогенерация",
-      "name": "Лидогенерация",
-      "icon": "🧲",
-      "frequency": 0.114,
-      "provisional": false,
-      "levels": {
-        "basic": {
-          "name": "Базовый",
-          "description": "Настраиваю простые рекламные кампании для привлечения лидов.",
-          "salary_impact": null
-        },
-        "confident": {
-          "name": "Уверенный",
-          "description": "Самостоятельно разрабатываю и оптимизирую стратегии лидогенерации.",
-          "salary_impact": null
-        },
-        "expert": {
-          "name": "Экспертный",
-          "description": "Создаю комплексные лидогенерационные стратегии для разных рынков и ниш.",
-          "salary_impact": null
-        }
-      }
+      },
+      "premium": null
     },
     {
       "id": "работа-с-ии",
       "name": "Работа с ИИ",
       "icon": "🤖",
+      "frequency": 0.095,
+      "provisional": false,
+      "levels": {
+        "basic": {
+          "name": "Базовый",
+          "description": "Использую готовые нейросети для черновиков и идей, проверяю результат за ними",
+          "salary_impact": null
+        },
+        "confident": {
+          "name": "Уверенный",
+          "description": "Пишу точные запросы под задачу, дорабатываю и встраиваю ответы ИИ в работу",
+          "salary_impact": null
+        },
+        "expert": {
+          "name": "Экспертный",
+          "description": "Выстраиваю рабочие процессы с ИИ, обучаю команду, экономлю время на потоковых задачах",
+          "salary_impact": null
+        }
+      },
+      "premium": null
+    },
+    {
+      "id": "лидогенерация",
+      "name": "Лидогенерация",
+      "icon": "🧲",
       "frequency": 0.085,
       "provisional": false,
       "levels": {
         "basic": {
           "name": "Базовый",
-          "description": "Использую ИИ для анализа простых рекламных кампаний и их оптимизации.",
+          "description": "Собираю заявки через простые формы и кампании",
           "salary_impact": null
         },
         "confident": {
           "name": "Уверенный",
-          "description": "Самостоятельно применяю ИИ для создания и масштабирования рекламных стратегий.",
+          "description": "Настраиваю поток заявок и слежу за их стоимостью и качеством",
           "salary_impact": null
         },
         "expert": {
           "name": "Экспертный",
-          "description": "Разрабатываю сложные ИИ-решения для автоматизации и улучшения маркетинговых процессов.",
+          "description": "Строю систему лидогенерации под продажи и окупаемость",
           "salary_impact": null
         }
-      }
+      },
+      "premium": null
     },
     {
       "id": "таргет-во-вконтакте",
       "name": "Таргет во ВКонтакте",
       "icon": "🎯",
-      "frequency": 0.043,
+      "frequency": 0.059,
       "provisional": false,
       "levels": {
         "basic": {
           "name": "Базовый",
-          "description": "Настраиваю и запускаю простые рекламные кампании во ВКонтакте.",
+          "description": "Запускаю простые кампании во ВКонтакте по инструкции",
           "salary_impact": null
         },
         "confident": {
           "name": "Уверенный",
-          "description": "Самостоятельно оптимизирую и веду рекламные кампании во ВКонтакте.",
+          "description": "Веду таргет во ВКонтакте: аудитории, креативы, оптимизация",
           "salary_impact": null
         },
         "expert": {
           "name": "Экспертный",
-          "description": "Разрабатываю сложные стратегии и масштабирую успешные кампании во ВКонтакте.",
+          "description": "Масштабирую рекламу во ВКонтакте под окупаемость и большие бюджеты",
           "salary_impact": null
         }
-      }
+      },
+      "premium": null
     }
   ],
   "meta": {
-    "updated_at": "2026-06-15T23:59:59.000Z",
-    "total_vacancies": 352,
-    "money_vacancies": 47,
+    "updated_at": "2026-12-18T14:56:46.154Z",
+    "total_vacancies": 590,
+    "money_vacancies": 30,
     "data_source": "Hirify (копилка)",
-    "demand_window_days": 180,
+    "demand_window_days": 240,
     "fx_usd_rub": 83.3603,
     "fx_date": "2026-12-16",
     "fx_source": "ЦБ РФ, официальные курсы на 16.12.2026 (cbr.ru, через ppt.ru/currencies/16-12-2026)",
-    "methodology": "v2"
+    "methodology": "v4",
+    "classification": "правила по названию вакансии (titleRules.ts)"
   }
 }

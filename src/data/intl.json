@@ -1,1 +1,622 @@
-{"market":"international","professions":{},"verified_premiums":[],"meta":{"updated_at":"","sources":[]}}
+{
+  "market": "international",
+  "professions": {
+    "copywriter": {
+      "name": "Copywriter",
+      "vacancies": 390,
+      "salary": {
+        "currency": "USD",
+        "period": "year",
+        "p25": 71000,
+        "median": 95000,
+        "p75": 125000,
+        "sample": 79
+      },
+      "remote_share": 0.93,
+      "skills": [
+        {
+          "id": "content-writing",
+          "name": "content writing",
+          "frequency": 0.185,
+          "premium": null
+        },
+        {
+          "id": "ai",
+          "name": "ai",
+          "frequency": 0.079,
+          "premium": {
+            "pct": 0.23,
+            "low": 0.13,
+            "high": 0.34,
+            "vacancies": 193,
+            "employers": 192
+          }
+        },
+        {
+          "id": "regulatory-writing",
+          "name": "regulatory writing",
+          "frequency": 0.067,
+          "premium": null
+        },
+        {
+          "id": "content-strategy",
+          "name": "content strategy",
+          "frequency": 0.062,
+          "premium": null
+        },
+        {
+          "id": "content-marketing",
+          "name": "content marketing",
+          "frequency": 0.062,
+          "premium": null
+        },
+        {
+          "id": "research-development",
+          "name": "research & development",
+          "frequency": 0.051,
+          "premium": null
+        },
+        {
+          "id": "seo",
+          "name": "seo",
+          "frequency": 0.049,
+          "premium": null
+        },
+        {
+          "id": "social-media",
+          "name": "social media",
+          "frequency": 0.036,
+          "premium": null
+        },
+        {
+          "id": "creative-writing",
+          "name": "creative writing",
+          "frequency": 0.028,
+          "premium": null
+        }
+      ]
+    },
+    "editor": {
+      "name": "Editor",
+      "vacancies": 358,
+      "salary": {
+        "currency": "USD",
+        "period": "year",
+        "p25": 69000,
+        "median": 86000,
+        "p75": 120000,
+        "sample": 99
+      },
+      "remote_share": 0.78,
+      "skills": [
+        {
+          "id": "journalism",
+          "name": "journalism",
+          "frequency": 0.17,
+          "premium": null
+        },
+        {
+          "id": "editorial",
+          "name": "editorial",
+          "frequency": 0.103,
+          "premium": null
+        },
+        {
+          "id": "content-strategy",
+          "name": "content strategy",
+          "frequency": 0.098,
+          "premium": null
+        },
+        {
+          "id": "ai",
+          "name": "ai",
+          "frequency": 0.092,
+          "premium": {
+            "pct": 0.23,
+            "low": 0.13,
+            "high": 0.34,
+            "vacancies": 193,
+            "employers": 192
+          }
+        },
+        {
+          "id": "seo",
+          "name": "seo",
+          "frequency": 0.087,
+          "premium": null
+        },
+        {
+          "id": "social-media",
+          "name": "social media",
+          "frequency": 0.073,
+          "premium": null
+        },
+        {
+          "id": "content-editing",
+          "name": "content editing",
+          "frequency": 0.067,
+          "premium": null
+        },
+        {
+          "id": "copy-editing",
+          "name": "copy editing",
+          "frequency": 0.064,
+          "premium": null
+        },
+        {
+          "id": "peer-review",
+          "name": "peer review",
+          "frequency": 0.053,
+          "premium": null
+        }
+      ]
+    },
+    "ux-writer": {
+      "name": "UX writer",
+      "vacancies": 10,
+      "salary": {
+        "currency": "USD",
+        "period": "year",
+        "sample": 1,
+        "insufficient": true
+      },
+      "remote_share": 0.9,
+      "skills": [
+        {
+          "id": "design",
+          "name": "design",
+          "frequency": 0.6,
+          "premium": null
+        },
+        {
+          "id": "ux-writing",
+          "name": "ux writing",
+          "frequency": 0.5,
+          "premium": null
+        },
+        {
+          "id": "content-designer",
+          "name": "content designer",
+          "frequency": 0.4,
+          "premium": null
+        },
+        {
+          "id": "cms",
+          "name": "cms",
+          "frequency": 0.2,
+          "premium": null
+        },
+        {
+          "id": "content-design",
+          "name": "content design",
+          "frequency": 0.2,
+          "premium": null
+        },
+        {
+          "id": "user-experience-content-designer",
+          "name": "user experience content designer",
+          "frequency": 0.2,
+          "premium": null
+        },
+        {
+          "id": "figma",
+          "name": "figma",
+          "frequency": 0.1,
+          "premium": null
+        },
+        {
+          "id": "jira",
+          "name": "jira",
+          "frequency": 0.1,
+          "premium": null
+        },
+        {
+          "id": "salesforce",
+          "name": "salesforce",
+          "frequency": 0.1,
+          "premium": null
+        }
+      ]
+    },
+    "content-marketer": {
+      "name": "Content marketer",
+      "vacancies": 198,
+      "salary": {
+        "currency": "USD",
+        "period": "year",
+        "p25": 90000,
+        "median": 123000,
+        "p75": 155000,
+        "sample": 82
+      },
+      "remote_share": 0.82,
+      "skills": [
+        {
+          "id": "content-marketing",
+          "name": "content marketing",
+          "frequency": 0.439,
+          "premium": null
+        },
+        {
+          "id": "content-strategy",
+          "name": "content strategy",
+          "frequency": 0.369,
+          "premium": null
+        },
+        {
+          "id": "ai",
+          "name": "ai",
+          "frequency": 0.318,
+          "premium": {
+            "pct": 0.23,
+            "low": 0.13,
+            "high": 0.34,
+            "vacancies": 193,
+            "employers": 192
+          }
+        },
+        {
+          "id": "seo",
+          "name": "seo",
+          "frequency": 0.217,
+          "premium": null
+        },
+        {
+          "id": "content-writing",
+          "name": "content writing",
+          "frequency": 0.091,
+          "premium": null
+        },
+        {
+          "id": "social-media-marketing",
+          "name": "social media marketing",
+          "frequency": 0.091,
+          "premium": null
+        },
+        {
+          "id": "project-management",
+          "name": "project management",
+          "frequency": 0.086,
+          "premium": null
+        },
+        {
+          "id": "b2b-marketing",
+          "name": "b2b marketing",
+          "frequency": 0.081,
+          "premium": null
+        },
+        {
+          "id": "writing",
+          "name": "writing",
+          "frequency": 0.076,
+          "premium": null
+        }
+      ]
+    },
+    "technical-writer": {
+      "name": "Technical writer",
+      "vacancies": 92,
+      "salary": {
+        "currency": "USD",
+        "period": "year",
+        "p25": 73000,
+        "median": 93000,
+        "p75": 119000,
+        "sample": 27
+      },
+      "remote_share": 0.85,
+      "skills": [
+        {
+          "id": "technical-writing",
+          "name": "technical writing",
+          "frequency": 0.217,
+          "premium": null
+        },
+        {
+          "id": "documentation",
+          "name": "documentation",
+          "frequency": 0.174,
+          "premium": null
+        },
+        {
+          "id": "technical-documentation",
+          "name": "technical documentation",
+          "frequency": 0.098,
+          "premium": null
+        },
+        {
+          "id": "documentation-engineer",
+          "name": "documentation engineer",
+          "frequency": 0.087,
+          "premium": null
+        },
+        {
+          "id": "ai",
+          "name": "ai",
+          "frequency": 0.076,
+          "premium": {
+            "pct": 0.23,
+            "low": 0.13,
+            "high": 0.34,
+            "vacancies": 193,
+            "employers": 192
+          }
+        },
+        {
+          "id": "technical-communication",
+          "name": "technical communication",
+          "frequency": 0.065,
+          "premium": null
+        },
+        {
+          "id": "documentation-developer",
+          "name": "documentation developer",
+          "frequency": 0.065,
+          "premium": null
+        },
+        {
+          "id": "html",
+          "name": "html",
+          "frequency": 0.043,
+          "premium": null
+        },
+        {
+          "id": "technical-writing-jobs",
+          "name": "technical writing jobs",
+          "frequency": 0.043,
+          "premium": null
+        }
+      ]
+    },
+    "smm": {
+      "name": "Social media manager",
+      "vacancies": 748,
+      "salary": {
+        "currency": "USD",
+        "period": "year",
+        "p25": 53000,
+        "median": 74000,
+        "p75": 105000,
+        "sample": 192
+      },
+      "remote_share": 0.84,
+      "skills": [
+        {
+          "id": "social-media-marketing",
+          "name": "social media marketing",
+          "frequency": 0.326,
+          "premium": null
+        },
+        {
+          "id": "content-creation",
+          "name": "content creation",
+          "frequency": 0.274,
+          "premium": null
+        },
+        {
+          "id": "social-media",
+          "name": "social media",
+          "frequency": 0.239,
+          "premium": null
+        },
+        {
+          "id": "community-management",
+          "name": "community management",
+          "frequency": 0.206,
+          "premium": null
+        },
+        {
+          "id": "social-media-analytics",
+          "name": "social media analytics",
+          "frequency": 0.166,
+          "premium": null
+        },
+        {
+          "id": "content-strategy",
+          "name": "content strategy",
+          "frequency": 0.16,
+          "premium": null
+        },
+        {
+          "id": "ai",
+          "name": "ai",
+          "frequency": 0.15,
+          "premium": {
+            "pct": 0.23,
+            "low": 0.13,
+            "high": 0.34,
+            "vacancies": 193,
+            "employers": 192
+          }
+        },
+        {
+          "id": "instagram",
+          "name": "instagram",
+          "frequency": 0.139,
+          "premium": null
+        },
+        {
+          "id": "social-media-strategy",
+          "name": "social media strategy",
+          "frequency": 0.123,
+          "premium": null
+        }
+      ]
+    },
+    "performance": {
+      "name": "Performance / paid ads",
+      "vacancies": 970,
+      "salary": {
+        "currency": "USD",
+        "period": "year",
+        "p25": 73000,
+        "median": 95000,
+        "p75": 132000,
+        "sample": 213
+      },
+      "remote_share": 0.87,
+      "skills": [
+        {
+          "id": "performance-marketing",
+          "name": "performance marketing",
+          "frequency": 0.327,
+          "premium": null
+        },
+        {
+          "id": "growth",
+          "name": "growth",
+          "frequency": 0.227,
+          "premium": null
+        },
+        {
+          "id": "google-ads",
+          "name": "google ads",
+          "frequency": 0.211,
+          "premium": null
+        },
+        {
+          "id": "paid-social",
+          "name": "paid social",
+          "frequency": 0.16,
+          "premium": null
+        },
+        {
+          "id": "meta-ads",
+          "name": "meta ads",
+          "frequency": 0.154,
+          "premium": null
+        },
+        {
+          "id": "ai",
+          "name": "ai",
+          "frequency": 0.145,
+          "premium": {
+            "pct": 0.23,
+            "low": 0.13,
+            "high": 0.34,
+            "vacancies": 193,
+            "employers": 192
+          }
+        },
+        {
+          "id": "data-analysis",
+          "name": "data analysis",
+          "frequency": 0.128,
+          "premium": null
+        },
+        {
+          "id": "paid-media",
+          "name": "paid media",
+          "frequency": 0.111,
+          "premium": null
+        },
+        {
+          "id": "campaign-management",
+          "name": "campaign management",
+          "frequency": 0.099,
+          "premium": null
+        }
+      ]
+    },
+    "seo": {
+      "name": "SEO specialist",
+      "vacancies": 490,
+      "salary": {
+        "currency": "USD",
+        "period": "year",
+        "p25": 51000,
+        "median": 83000,
+        "p75": 110000,
+        "sample": 108
+      },
+      "remote_share": 0.9,
+      "skills": [
+        {
+          "id": "seo",
+          "name": "seo",
+          "frequency": 0.5,
+          "premium": null
+        },
+        {
+          "id": "technical-seo",
+          "name": "technical seo",
+          "frequency": 0.263,
+          "premium": null
+        },
+        {
+          "id": "ai",
+          "name": "ai",
+          "frequency": 0.243,
+          "premium": {
+            "pct": 0.23,
+            "low": 0.13,
+            "high": 0.34,
+            "vacancies": 193,
+            "employers": 192
+          }
+        },
+        {
+          "id": "growth",
+          "name": "growth",
+          "frequency": 0.212,
+          "premium": null
+        },
+        {
+          "id": "google-search-console",
+          "name": "google search console",
+          "frequency": 0.173,
+          "premium": null
+        },
+        {
+          "id": "keyword-research",
+          "name": "keyword research",
+          "frequency": 0.173,
+          "premium": null
+        },
+        {
+          "id": "semrush",
+          "name": "semrush",
+          "frequency": 0.131,
+          "premium": null
+        },
+        {
+          "id": "content-strategy",
+          "name": "content strategy",
+          "frequency": 0.122,
+          "premium": null
+        },
+        {
+          "id": "ahrefs",
+          "name": "ahrefs",
+          "frequency": 0.104,
+          "premium": null
+        }
+      ]
+    }
+  },
+  "verified_premiums": [
+    {
+      "name": "ai",
+      "pct": 0.23,
+      "low": 0.13,
+      "high": 0.34,
+      "vacancies": 193,
+      "employers": 192
+    }
+  ],
+  "meta": {
+    "updated_at": "2026-12-18T14:57:05.920Z",
+    "window_days": 180,
+    "sources": [
+      "Hirify (international)",
+      "Himalayas",
+      "Greenhouse",
+      "Lever",
+      "Ashby"
+    ],
+    "classification": "job title rules (titleRules.ts)",
+    "salary_note": "Annual, USD postings only; midpoint of the posted range",
+    "premium_rule": "Within profession, grade and currency; Benjamini-Hochberg q <= 0.1; at least 15 employers",
+    "methodology": "v4"
+  }
+}
