@@ -31,6 +31,20 @@ const names = catalogNames()
 const basicBySkill = new Map<string, Map<string, string[]>>()
 let errors = 0
 let warnings = 0
+let sufficientCount = 0
+let totalVacancies = 0
+
+/** Та же витрина в последнем коммите — чтобы поймать резкое сжатие выборки. */
+function baseline(file: string): { vacancy_count: number } | null {
+  try {
+    const { execSync } = require('child_process') as typeof import('child_process')
+    const txt = execSync(`git show HEAD:src/data/${file}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+    const r = JSON.parse(txt)?.regions?.russia
+    return r ? { vacancy_count: Number(r.vacancy_count) || 0 } : null
+  } catch {
+    return null
+  }
+}
 const err = (f: string, m: string) => { console.error(`  ❌ ${f}: ${m}`); errors++ }
 const warn = (f: string, m: string) => { console.warn(`  ⚠️  ${f}: ${m}`); warnings++ }
 
@@ -42,6 +56,12 @@ function checkFile(file: string) {
 
   const ru = d?.regions?.russia
   if (!ru) { err(file, 'нет regions.russia'); return }
+  if (ru.sufficient) sufficientCount++
+  totalVacancies += Number(ru.vacancy_count) || 0
+  const prev = baseline(file)
+  if (prev && prev.vacancy_count >= 20 && (Number(ru.vacancy_count) || 0) < prev.vacancy_count * 0.5) {
+    err(file, `вакансий стало ${ru.vacancy_count} против ${prev.vacancy_count} в git HEAD — выборка сжалась больше чем вдвое (классификация? окно?)`)
+  }
 
   // 1. Числа.
   if (ru.sufficient) {
@@ -114,6 +134,9 @@ for (const [name, bm] of basicBySkill) {
     if (files.length > 1) warn('по профессии', `«${name}»: одинаковое описание базового уровня в ${files.length} профессиях (${files.join(', ')}) — должно отличаться`)
   }
 }
+
+// Ошибка 18.12.2026: проверка пропускала витрину, где у всех восьми профессий ноль данных.
+if (sufficientCount === 0) err('витрина', `ни у одной профессии нет достаточных данных (вакансий всего ${totalVacancies}) — пустой сайт`)
 
 console.log(`\nИтог: ошибок ${errors}, предупреждений ${warnings}.`)
 if (errors > 0) {

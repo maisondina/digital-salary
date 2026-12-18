@@ -296,7 +296,7 @@ async function buildProfessionJson(profession: string, confirmed: RawVacancy[], 
     },
     skills,
     meta: {
-      updated_at: new Date().toISOString(),
+      updated_at: new Date(now).toISOString(), // дата данных (с --as-of — та дата)
       total_vacancies: res.demandSampleSize,
       money_vacancies: m ? m.sampleSize : 0,
       data_source: 'Hirify (копилка)',
@@ -331,9 +331,17 @@ async function main() {
   }
   if (cacheOnly) console.log('⚙️  --cache-only: классификация только из кэша, без новых запросов к OpenAI.\n')
 
-  const now = Date.now()
+  // --as-of ГГГГ-ММ-ДД: собрать витрину «на дату» — те же вакансии, что были в окне
+  // на тот день. Нужно, чтобы сравнить исправленный расчёт с опубликованным честно,
+  // на тех же данных, а не на сжавшейся свежей выборке.
+  const asOfArg = arg('--as-of')
+  const now = asOfArg ? new Date(asOfArg + 'T23:59:59Z').getTime() : Date.now()
+  if (asOfArg) console.log(`⚙️  --as-of ${asOfArg}: окно считается от этой даты.\n`)
+  const sinceDays = Math.ceil((Date.now() - now) / 86_400_000) + DEMAND_WINDOW_DAYS
 
-  const raw = await readVacancies({ market: 'cis', sinceDays: DEMAND_WINDOW_DAYS, withSalaryOnly: false })
+  const fetched = await readVacancies({ market: 'cis', sinceDays, withSalaryOnly: false })
+  const seen = (v: RawVacancy) => (v.postedAt ? v.postedAt.getTime() : now)
+  const raw = fetched.filter((v) => seen(v) <= now && now - seen(v) < DEMAND_WINDOW_DAYS * 86_400_000)
   // В базе salary_usd записан по курсу Hirify — пересчитываем из исходной рублёвой вилки.
   const all = raw.map((v) => ({ ...v, salaryUsd: v.salaryUsd == null ? null : salaryUsdFor('cis', v.salary, v.salaryUsd) }))
   console.log(`① Прочитано из копилки (СНГ, ≤${DEMAND_WINDOW_DAYS} дн.): ${all.length}`)
