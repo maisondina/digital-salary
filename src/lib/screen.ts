@@ -22,8 +22,14 @@ export interface ScreenData {
   markets: Record<MarketKey, Record<string, ProfessionData>>
 }
 
-/** Меньше зарплат — цифры не показываем (решение Дины 30.05.2026). */
-export const MIN_SAMPLE = 5
+/**
+ * Меньше зарплат — профессию на этом рынке не показываем вовсе (Дина 21.12.2026:
+ * «не надо показывать специальности, если по ним нет информации»). Было 5 (30.05.2026),
+ * но вилка по 7 вакансиям выглядела точнее, чем есть.
+ */
+export const MIN_SAMPLE = 15
+/** Середину зарплаты по навыку показываем от стольких вакансий с зарплатой. */
+export const MIN_SKILL_PAY = 10
 /** Меньше вакансий — говорим «4 из 7», а не «57%»: процент выглядел бы точнее, чем есть. */
 export const PERCENT_FROM = 30
 
@@ -73,4 +79,32 @@ export function columns(pay: number[], max: number, n: number): number[][] {
   const cols: number[][] = Array.from({ length: n }, () => [])
   for (const x of pay) cols[Math.min(n - 1, Math.floor((x / max) * n))].push(x)
   return cols
+}
+
+/** Квантиль по отсортированному массиву с интерполяцией между соседями. */
+export function quantile(sorted: number[], q: number): number {
+  if (sorted.length === 0) return 0
+  const pos = (sorted.length - 1) * q
+  const lo = Math.floor(pos)
+  const hi = Math.ceil(pos)
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo)
+}
+
+export interface Range {
+  p10: number
+  p25: number
+  p50: number
+  p75: number
+  p90: number
+}
+
+export function rangeOf(sorted: number[]): Range {
+  return { p10: quantile(sorted, 0.1), p25: quantile(sorted, 0.25), p50: median(sorted), p75: quantile(sorted, 0.75), p90: quantile(sorted, 0.9) }
+}
+
+/** Где сумма относительно рынка: ниже обычного (до 25% вакансий), в рынке, выше (после 75%). */
+export function verdictOf(r: Range, amount: number): 'low' | 'usual' | 'high' {
+  if (amount < r.p25) return 'low'
+  if (amount > r.p75) return 'high'
+  return 'usual'
 }

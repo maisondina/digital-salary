@@ -1,6 +1,11 @@
-import type { Band, MarketKey } from './screen'
+import type { MarketKey } from './screen'
+import { SKILL_MEANING } from './skills/meaning'
 
-/** Все тексты экрана на двух языках. Подписи — не длиннее строки, процент без пробела. */
+/**
+ * Все тексты экрана на двух языках (v6, 21.12.2026). Правила Дины: подписи не длиннее
+ * строки, процент слитно, непонятных слов («четверть», «перцентиль») нет,
+ * недоказанное не пишем, очевидных подсказок нет.
+ */
 
 export type Lang = 'ru' | 'en'
 
@@ -14,7 +19,7 @@ export function plural(n: number, one: string, few: string, many: string): strin
   return many
 }
 
-interface Text {
+export interface Text {
   title: string
   language: string
   role: string
@@ -25,26 +30,35 @@ interface Text {
   month: string
   year: string
   roles: Record<string, string>
+  /** «Сколько платят копирайтеру в России» */
+  heading: (role: string, market: MarketKey) => string
   money: (n: number, market: MarketKey) => string
-  short: (n: number) => string
-  slider: string
-  above: (part: string) => string
-  middle: string
-  lowest: string
-  of: (n: number, total: number) => string
-  dots: (n: number) => string
+  short: (n: number, market: MarketKey) => string
+  usual: string
+  range: (from: string, to: string) => string
+  perPeriod: (period: 'month' | 'year', middle: string) => string
+  zoneLow: string
+  zoneUsual: string
+  zoneHigh: string
+  scaleNote: string
+  basis: (n: number, months: number) => string
   few: string
-  noPay: (total: number) => string
-  near: string
-  skills: string
-  order: string
+  checkLabel: string
+  checkPlaceholder: string
+  checkEmpty: string
+  verdictLow: string
+  verdictUsual: string
+  verdictHigh: string
+  above: (part: string) => string
+  of: (n: number, total: number) => string
+  you: string
+  skillsTitle: (role: string) => string
+  colSkill: string
+  colFreq: string
+  colPay: string
+  skillsNote: (min: number) => string
   skill: (name: string) => string
-  fitTitle: string
-  fitNote: string
-  next: string
-  levels: string
-  levelsNote: string
-  bands: Record<Band, string>
+  meaning: (name: string) => string
   updated: (iso: string) => string
   about: string
   author: string
@@ -64,7 +78,7 @@ export const SKILL_EN: Record<string, string> = {
   'Комьюнити-менеджмент': 'Community management',
   'Контекстная реклама': 'Search ads',
   'Контент-маркетинг': 'Content marketing',
-  'Контент-менеджмент': 'CMS',
+  'Контент-менеджмент': 'Content management',
   'Контент-стратегия': 'Content strategy',
   'Корректура': 'Proofreading',
   'Копирайтинг': 'Copywriting',
@@ -85,12 +99,45 @@ export const SKILL_EN: Record<string, string> = {
   'Яндекс.Директ': 'Yandex Direct',
 }
 
+const RU_DAT: Record<string, string> = {
+  copywriter: 'копирайтеру',
+  editor: 'редактору',
+  'ux-editor': 'UX-редактору',
+  'content-marketer': 'контент-маркетологу',
+  'technical-writer': 'техническому писателю',
+  smm: 'SMM-специалисту',
+  targetolog: 'таргетологу',
+  seo: 'SEO-специалисту',
+}
+const RU_GEN: Record<string, string> = {
+  copywriter: 'копирайтера',
+  editor: 'редактора',
+  'ux-editor': 'UX-редактора',
+  'content-marketer': 'контент-маркетолога',
+  'technical-writer': 'технического писателя',
+  smm: 'SMM-специалиста',
+  targetolog: 'таргетолога',
+  seo: 'SEO-специалиста',
+}
+const EN_ONE: Record<string, string> = {
+  copywriter: 'copywriter',
+  editor: 'editor',
+  'ux-editor': 'UX writer',
+  'content-marketer': 'content marketer',
+  'technical-writer': 'technical writer',
+  smm: 'social media manager',
+  targetolog: 'paid ads specialist',
+  seo: 'SEO specialist',
+}
+
+const thousands = (n: number) => `${Math.round(n / 1000).toLocaleString('ru-RU')}${nb}тыс.`
+
 export const TEXT: Record<Lang, Text> = {
   ru: {
     title: 'Digital Salary: сколько платят диджитал-специалистам',
     language: 'Язык',
     role: 'Профессия',
-    market: 'Рынок',
+    market: 'Страна',
     russia: 'Россия',
     usa: 'США',
     period: 'Период',
@@ -106,26 +153,34 @@ export const TEXT: Record<Lang, Text> = {
       targetolog: 'Таргетолог',
       seo: 'SEO-специалист',
     },
-    money: (n, m) => `${n.toLocaleString('ru-RU')}${nb}${m === 'ru' ? '₽' : '$'}`,
-    short: (n) => (n === 0 ? '0' : n >= 1_000_000 ? `${(n / 1_000_000).toLocaleString('ru-RU', { maximumFractionDigits: 1 })}${nb}млн` : `${(n / 1000).toLocaleString('ru-RU', { maximumFractionDigits: 0 })}${nb}тыс.`),
-    slider: 'Зарплата',
-    above: (p) => `Больше, чем в${nb}${p} вакансий`,
-    middle: 'Середина рынка',
-    lowest: 'Меньше, чем в любой вакансии',
-    of: (n, total) => `${n} из${nb}${total}`,
-    dots: (n) => `Одна точка — вакансия с${nb}зарплатой, всего ${n}`,
+    heading: (r, m) => `Сколько платят ${RU_DAT[r]} в${nb}${m === 'ru' ? 'России' : 'США'}`,
+    money: (n, m) => (m === 'ru' ? `${n.toLocaleString('ru-RU')}${nb}₽` : `$${n.toLocaleString('ru-RU')}`),
+    short: (n, m) => `${m === 'ru' ? '' : '$'}${thousands(n)}`,
+    usual: 'Обычно платят',
+    range: (a, b) => `${a}${nb}— ${b}`,
+    perPeriod: (p, mid) => `${p === 'month' ? 'в месяц' : 'в год'}. Середина рынка${nb}— ${mid}`,
+    zoneLow: 'ниже обычного',
+    zoneUsual: 'обычно',
+    zoneHigh: 'выше обычного',
+    scaleNote: `Синее${nb}— зарплаты половины вакансий. Шкала без 10% самых низких и${nb}самых высоких.`,
+    basis: (n, months) => `По ${n} ${plural(n, 'вакансии', 'вакансиям', 'вакансиям')} с${nb}зарплатой за ${months}${nb}${plural(months, 'месяц', 'месяца', 'месяцев')}`,
     few: 'вакансий мало, цифры примерные',
-    noPay: (n) => `${plural(n, 'вакансии', 'вакансий', 'вакансий')} с${nb}зарплатой`,
-    near: 'Сколько платят в близких профессиях',
-    skills: 'Ваши навыки',
-    order: 'Сначала те, что чаще просят',
+    checkLabel: 'Сравните свою зарплату или оффер',
+    checkPlaceholder: `Например, 80${nb}000`,
+    checkEmpty: 'Введите сумму, и покажем её место на шкале',
+    verdictLow: 'Ниже обычного',
+    verdictUsual: 'В рынке',
+    verdictHigh: 'Выше обычного',
+    above: (p) => `больше, чем в${nb}${p} вакансий`,
+    of: (n, total) => `${n} из${nb}${total}`,
+    you: 'вы',
+    skillsTitle: (r) => `Что просят в вакансиях ${RU_GEN[r]}`,
+    colSkill: 'Навык',
+    colFreq: 'Как часто просят',
+    colPay: `Середина зарплаты в${nb}таких вакансиях`,
+    skillsNote: (min) => `«—» значит, что вакансий с${nb}зарплатой меньше ${min}. Середина по навыку${nb}— не его цена: такие вакансии отличаются и${nb}другим.`,
     skill: (name) => name,
-    fitTitle: 'Вам подходят',
-    fitNote: 'вакансий, где у вас есть все нужные навыки, включая вакансии без зарплаты',
-    next: 'Что добавит вакансий',
-    levels: 'Сколько платят по уровням',
-    levelsNote: 'Половина вакансий платит больше, половина — меньше',
-    bands: { junior: 'Джуниор', middle: 'Мидл', senior: 'Сеньор' },
+    meaning: (name) => SKILL_MEANING[name]?.ru ?? '',
     updated: (iso) => `Обновлено ${new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', timeZone: 'Europe/Moscow' })}`,
     about: 'Как мы считаем',
     author: 'Автор',
@@ -134,7 +189,7 @@ export const TEXT: Record<Lang, Text> = {
     title: 'Digital Salary: what digital specialists are paid',
     language: 'Language',
     role: 'Role',
-    market: 'Market',
+    market: 'Country',
     russia: 'Russia',
     usa: 'US',
     period: 'Period',
@@ -150,26 +205,34 @@ export const TEXT: Record<Lang, Text> = {
       targetolog: 'Paid ads specialist',
       seo: 'SEO specialist',
     },
+    heading: (r, m) => `What a ${EN_ONE[r]} earns in ${m === 'ru' ? 'Russia' : 'the US'}`,
     money: (n, m) => `${m === 'ru' ? '₽' : '$'}${n.toLocaleString('en-US')}`,
-    short: (n) => (n === 0 ? '0' : n >= 1_000_000 ? `${(n / 1_000_000).toLocaleString('en-US', { maximumFractionDigits: 1 })}M` : `${Math.round(n / 1000)}k`),
-    slider: 'Pay',
-    above: (p) => `More than ${p} of job posts`,
-    middle: 'The middle of the market',
-    lowest: 'Less than any job post',
+    short: (n, m) => `${m === 'ru' ? '₽' : '$'}${Math.round(n / 1000)}k`,
+    usual: 'Typical pay',
+    range: (a, b) => `${a}–${b}`,
+    perPeriod: (p, mid) => `${p === 'month' ? 'per month' : 'per year'}. Middle of the market: ${mid}`,
+    zoneLow: 'below typical',
+    zoneUsual: 'typical',
+    zoneHigh: 'above typical',
+    scaleNote: 'Blue is what half of job posts pay. The lowest and highest 10% are left off the scale.',
+    basis: (n, months) => `From ${n} job ${plural(n, 'post', 'posts', 'posts')} with pay over ${months} months`,
+    few: 'few posts, rough figures',
+    checkLabel: 'Compare your pay or an offer',
+    checkPlaceholder: 'For example, 80,000',
+    checkEmpty: 'Enter an amount to see where it sits on the scale',
+    verdictLow: 'Below typical',
+    verdictUsual: 'Typical',
+    verdictHigh: 'Above typical',
+    above: (p) => `more than ${p} of job posts`,
     of: (n, total) => `${n} of${nb}${total}`,
-    dots: (n) => `One dot is one job post with pay, ${n} in total`,
-    few: 'small sample, rough figures',
-    noPay: (n) => `job ${plural(n, 'post', 'posts', 'posts')} state pay`,
-    near: 'What similar roles pay',
-    skills: 'Your skills',
-    order: 'Most requested first',
+    you: 'you',
+    skillsTitle: (r) => `What ${EN_ONE[r]} job posts ask for`,
+    colSkill: 'Skill',
+    colFreq: 'How often asked',
+    colPay: 'Median pay in these posts',
+    skillsNote: (min) => `“—” means fewer than ${min} posts with pay. A skill’s median is not its price: these posts differ in other ways too.`,
     skill: (name) => SKILL_EN[name] ?? name,
-    fitTitle: 'A match for you',
-    fitNote: 'job posts where you have every skill they ask for, including posts without pay',
-    next: 'What would add more',
-    levels: 'Pay by level',
-    levelsNote: 'Half of job posts pay more, half pay less',
-    bands: { junior: 'Junior', middle: 'Middle', senior: 'Senior' },
+    meaning: (name) => SKILL_MEANING[name]?.en ?? '',
     updated: (iso) => `Updated ${new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/Moscow' })}`,
     about: 'How we calculate',
     author: 'Author',
