@@ -69,11 +69,11 @@ function RangeBar({ r, you, t, short, youLabel }: { r: Range; you: number | null
     return align === 'start' ? [x, x + w] : align === 'end' ? [x - w, x] : [x - w / 2, x + w / 2]
   }
   const want = [
+    { at: 0, text: short(lo), align: 'start' as const },
+    { at: 100, text: short(hi), align: 'end' as const },
     { at: a, text: short(r.p25), align: 'middle' as const },
     { at: b, text: short(r.p75), align: 'middle' as const },
     { at: m, text: short(r.p50), align: 'middle' as const },
-    { at: 0, text: short(lo), align: 'start' as const },
-    { at: 100, text: short(hi), align: 'end' as const },
   ]
   const labels: typeof want = []
   for (const w of want) {
@@ -85,18 +85,9 @@ function RangeBar({ r, you, t, short, youLabel }: { r: Range; you: number | null
       return r1 <= l2 || l1 >= r2
     })) labels.push(w)
   }
-  // Название зоны пишем, только если оно целиком помещается в свою зону.
-  const fitsZone = (pct: number, text: string) => px(pct) >= text.length * 7.4 + 8
   const youAt = you === null ? null : pos(you)
   return (
     <div ref={box} className={s.range}>
-      <div className={s.zones} aria-hidden>
-        <span style={{ width: `${a}%` }}>{fitsZone(a, t.zoneLow) ? t.zoneLow : ''}</span>
-        <span style={{ width: `${b - a}%` }} className={s.usualZone}>
-          {t.zoneUsual}
-        </span>
-        <span style={{ width: `${100 - b}%` }}>{fitsZone(100 - b, t.zoneHigh) ? t.zoneHigh : ''}</span>
-      </div>
       <div className={s.bar} aria-hidden>
         <i className={s.low} style={{ width: `${a}%` }} />
         <i className={s.usual} style={{ left: `${a}%`, width: `${b - a}%` }} />
@@ -115,6 +106,11 @@ function RangeBar({ r, you, t, short, youLabel }: { r: Range; you: number | null
           </span>
         ))}
       </div>
+      <ul className={s.legend}>
+        <li data-z="low">{t.zoneLow}</li>
+        <li data-z="usual">{t.zoneUsual}</li>
+        <li data-z="high">{t.zoneHigh}</li>
+      </ul>
     </div>
   )
 }
@@ -137,7 +133,8 @@ export function SalaryScreen({ lang }: { lang: Lang }) {
     setMarket(mk)
     if (r && rolesWithData(mk).includes(r)) setRole(r)
     if (p === 'month' || p === 'year') setPeriod(p)
-    else if (m === 'ru' || m === 'us') setPeriod(OWN_PERIOD[m])
+    const pay = q.get('pay')
+    if (pay && /^\d{1,9}$/.test(pay)) setTyped(Number(pay).toLocaleString(lang === 'ru' ? 'ru-RU' : 'en-US'))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -146,7 +143,7 @@ export function SalaryScreen({ lang }: { lang: Lang }) {
   const d: ProfessionData = screen.markets[market][current]
   const own = OWN_PERIOD[market]
   const scale = period === own ? 1 : period === 'year' ? 12 : 1 / 12
-  const round = market === 'ru' ? 1000 : 500
+  const round = 1000
   const r0 = useMemo(() => rangeOf(d.pay), [d])
   const r: Range = { p10: r0.p10 * scale, p25: r0.p25 * scale, p50: r0.p50 * scale, p75: r0.p75 * scale, p90: r0.p90 * scale }
   const money = (n: number) => t.money(Math.round(n / round) * round, market)
@@ -157,6 +154,8 @@ export function SalaryScreen({ lang }: { lang: Lang }) {
   const less = you === null ? 0 : paysLess(d.pay, you / scale)
   const share = d.pay.length >= PERCENT_FROM ? `${Math.round((less / d.pay.length) * 100)}%` : t.of(less, d.pay.length)
   const verdict = you === null ? null : verdictOf(r, you)
+  const position = less === 0 ? t.belowAll : less === d.pay.length ? t.aboveAll : t.above(share)
+  const fmt = (n: number) => (n > 0 ? Math.round(n).toLocaleString(lang === 'ru' ? 'ru-RU' : 'en-US') : '')
   const months = Math.round(screen.windowDays / 30.4)
   // Порог показа навыка из SKILLS.md: не меньше 5 упоминаний и 3% вакансий профессии.
   const shownSkills = d.skills.filter((k) => k.count >= 5 && k.count / Math.max(1, d.vacancies) >= 0.03)
@@ -166,6 +165,7 @@ export function SalaryScreen({ lang }: { lang: Lang }) {
     window.history.replaceState(null, '', `?${q}`)
   }
   const pickMarket = (m: MarketKey) => {
+    if (m !== market) setTyped('')
     setMarket(m)
     const keep = rolesWithData(m).includes(current) ? current : rolesWithData(m)[0]
     setRole(keep)
@@ -178,7 +178,7 @@ export function SalaryScreen({ lang }: { lang: Lang }) {
         <span className={s.logo}>Digital Salary</span>
         <nav className={s.segment} aria-label={t.language}>
           {(['ru', 'en'] as const).map((l) => (
-            <Link key={l} href={{ pathname: l === 'ru' ? '/' : '/en', query: { role: current, market, period } }} aria-current={l === lang ? 'page' : undefined} hrefLang={l} title={l === 'ru' ? 'Русский' : 'English'}>
+            <Link key={l} href={{ pathname: l === 'ru' ? '/' : '/en', query: { role: current, market, period, ...(amount > 0 ? { pay: String(amount) } : {}) } }} aria-current={l === lang ? 'page' : undefined} hrefLang={l} title={l === 'ru' ? 'Русский' : 'English'}>
               {l === 'ru' ? 'Рус' : 'Eng'}
             </Link>
           ))}
@@ -209,6 +209,7 @@ export function SalaryScreen({ lang }: { lang: Lang }) {
             value={period}
             options={[['month', t.month], ['year', t.year]]}
             onChange={(p) => {
+              if (p !== period && amount > 0) setTyped(fmt(p === 'year' ? amount * 12 : amount / 12))
               setPeriod(p)
               sync({ period: p })
             }}
@@ -235,14 +236,12 @@ export function SalaryScreen({ lang }: { lang: Lang }) {
                 <span aria-hidden>{market === 'ru' ? '₽' : '$'}</span>
               </span>
               <div id="your-verdict" className={s.verdict} aria-live="polite">
-                {verdict === null ? (
-                  <span className={s.muted}>{t.checkEmpty}</span>
-                ) : (
+                {verdict === null ? null : (
                   <>
                     <span className={s.pill} data-v={verdict}>
                       {verdict === 'low' ? t.verdictLow : verdict === 'high' ? t.verdictHigh : t.verdictUsual}
                     </span>
-                    <span>{t.above(share)}</span>
+                    <span>{position}</span>
                   </>
                 )}
               </div>
@@ -251,7 +250,6 @@ export function SalaryScreen({ lang }: { lang: Lang }) {
 
           <p className={s.basis}>
             {t.basis(d.pay.length, months)}
-            {d.pay.length < PERCENT_FROM && <span className={s.few}>{t.few}</span>}
           </p>
         </section>
 
@@ -264,8 +262,7 @@ export function SalaryScreen({ lang }: { lang: Lang }) {
                 <span role="columnheader">{t.colFreq}</span>
                 <span role="columnheader">{t.colPay}</span>
               </div>
-              {shownSkills.map((k, _i, all) => {
-                const top = Math.max(1, ...all.map((x) => x.count))
+              {shownSkills.map((k) => {
                 const freq = Math.round((k.count / Math.max(1, d.vacancies)) * 100)
                 const pay = typeof k.payMedian === 'number' && (k.payCount ?? 0) >= MIN_SKILL_PAY ? money(k.payMedian * scale) : '—'
                 return (
@@ -275,10 +272,7 @@ export function SalaryScreen({ lang }: { lang: Lang }) {
                       <small>{t.meaning(k.name)}</small>
                     </span>
                     <span role="cell" className={s.freq}>
-                      <span className={s.track} aria-hidden>
-                        <i style={{ width: `${(k.count / top) * 100}%` }} />
-                      </span>
-                      <span className={s.num}>{freq}%</span>
+                      {t.freq(freq)}
                     </span>
                     <span role="cell" className={s.payCell}>
                       {pay}

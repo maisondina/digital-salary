@@ -33,17 +33,19 @@ export default function AboutPageEn() {
           </p>
 
           <Section title="What you see">
-            <p>The pay scale: one dot is one posting. Move the slider to see what share of postings pay less than the amount you picked. It starts at the median.</p>
             <p>
-              Skills: the most requested come first. Tick yours and the calculator counts the postings where you know everything the employer lists. Next to it you see which skill would add the most postings.
+              Typical pay is the range that half of job posts fall into: a quarter pay less and a quarter pay more. On the scale it is the blue part. The light parts are pay below and above typical. The ends of the scale are the lowest and highest 10% of pay, so that a few extreme figures don&apos;t stretch it.
             </p>
+            <p>The median is the amount that half of job posts pay more than and half pay less than.</p>
+            <p>Enter an amount under “Compare your pay or an offer” and the calculator marks it on the scale and tells you what share of job posts pay less.</p>
+            <p>Skills are the ones job posts for the role mention most, in order. For each we show how often it is asked for and the median pay in those posts, when at least 10 of them state pay.</p>
           </Section>
 
           <Section title="Where the data comes from">
             <p>
               Hirify, Himalayas and company career pages on Greenhouse, Lever and Ashby. New postings are collected every day, and the figures here are updated weekly from the last 12 months. Russia and the US are counted separately and never mixed. Russian postings usually state monthly pay and US ones annual pay; you can switch between the two.
             </p>
-            <p>We identify the role from the job title. When a title is ambiguous, we leave the posting out rather than mix in someone else&apos;s pay.</p>
+            <p>We show a role once it has at least 30 job posts with pay. We identify the role from the job title. When a title is ambiguous, we leave the posting out rather than mix in someone else&apos;s pay.</p>
           </Section>
 
           <Section title="How one posting becomes one number">
@@ -51,9 +53,9 @@ export default function AboutPageEn() {
             <p>Wide ranges stay in: large companies often post one range for several locations.</p>
           </Section>
 
-          <Section title="Why we don't put a price on a skill">
+          <Section title="Why a skill&apos;s median is not its price">
             <p>
-              An honest price for a skill needs hundreds of postings for one role at one level. We don&apos;t have that many yet, so any gap in pay could be chance. We show what we can count exactly: how many postings ask for a skill and how many of them fit you.
+              Posts that ask for a skill differ in other ways too: level, company, city. An honest price for a skill needs hundreds of posts for one role at one level. We don&apos;t have that many yet, so we only show what we can count exactly: what posts with the skill pay, without claiming why.
             </p>
           </Section>
 

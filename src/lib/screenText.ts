@@ -42,18 +42,19 @@ export interface Text {
   zoneHigh: string
   scaleNote: string
   basis: (n: number, months: number) => string
-  few: string
   checkLabel: string
   checkPlaceholder: string
-  checkEmpty: string
   verdictLow: string
   verdictUsual: string
   verdictHigh: string
   above: (part: string) => string
+  belowAll: string
+  aboveAll: string
   of: (n: number, total: number) => string
   you: string
   skillsTitle: (role: string) => string
   colSkill: string
+  freq: (pct: number) => string
   colFreq: string
   colPay: string
   skillsNote: (min: number) => string
@@ -130,7 +131,8 @@ const EN_ONE: Record<string, string> = {
   seo: 'SEO specialist',
 }
 
-const thousands = (n: number) => `${Math.round(n / 1000).toLocaleString('ru-RU')}${nb}тыс.`
+const thousands = (n: number) =>
+  n >= 1_000_000 ? `${(Math.round(n / 100_000) / 10).toLocaleString('ru-RU')}${nb}млн` : `${Math.round(n / 1000).toLocaleString('ru-RU')}${nb}тыс.`
 
 export const TEXT: Record<Lang, Text> = {
   ru: {
@@ -158,27 +160,28 @@ export const TEXT: Record<Lang, Text> = {
     short: (n, m) => `${m === 'ru' ? '' : '$'}${thousands(n)}`,
     usual: 'Обычно платят',
     range: (a, b) => `${a}${nb}— ${b}`,
-    perPeriod: (p, mid) => `${p === 'month' ? 'в месяц' : 'в год'}. Середина рынка${nb}— ${mid}`,
+    perPeriod: (p, mid) => `${p === 'month' ? 'в месяц' : 'в год'}, как в${nb}вакансиях. Середина${nb}— ${mid}`,
     zoneLow: 'ниже обычного',
-    zoneUsual: 'обычно',
+    zoneUsual: 'обычная зарплата',
     zoneHigh: 'выше обычного',
-    scaleNote: `Синее${nb}— зарплаты половины вакансий. Шкала без 10% самых низких и${nb}самых высоких.`,
+    scaleNote: `Середина: половина вакансий платит больше, половина${nb}— меньше.`,
     basis: (n, months) => `По ${n} ${plural(n, 'вакансии', 'вакансиям', 'вакансиям')} с${nb}зарплатой за ${months}${nb}${plural(months, 'месяц', 'месяца', 'месяцев')}`,
-    few: 'вакансий мало, цифры примерные',
     checkLabel: 'Сравните свою зарплату или оффер',
     checkPlaceholder: `Например, 80${nb}000`,
-    checkEmpty: 'Введите сумму, и покажем её место на шкале',
     verdictLow: 'Ниже обычного',
-    verdictUsual: 'В рынке',
+    verdictUsual: 'Обычная зарплата',
     verdictHigh: 'Выше обычного',
     above: (p) => `больше, чем в${nb}${p} вакансий`,
+    belowAll: 'меньше, чем во всех вакансиях',
+    aboveAll: 'больше, чем во всех вакансиях',
     of: (n, total) => `${n} из${nb}${total}`,
-    you: 'вы',
+    you: 'Вы',
     skillsTitle: (r) => `Что просят в вакансиях ${RU_GEN[r]}`,
     colSkill: 'Навык',
+    freq: (p) => `в${nb}${p}% вакансий`,
     colFreq: 'Как часто просят',
-    colPay: `Середина зарплаты в${nb}таких вакансиях`,
-    skillsNote: (min) => `«—» значит, что вакансий с${nb}зарплатой меньше ${min}. Середина по навыку${nb}— не его цена: такие вакансии отличаются и${nb}другим.`,
+    colPay: `Середина зарплат`,
+    skillsNote: (min) => `Середина зарплат в${nb}вакансиях, где просят навык. «—»${nb}— таких вакансий с${nb}зарплатой меньше ${min}. Зарплата зависит не${nb}только от навыка.`,
     skill: (name) => name,
     meaning: (name) => SKILL_MEANING[name]?.ru ?? '',
     updated: (iso) => `Обновлено ${new Date(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', timeZone: 'Europe/Moscow' })}`,
@@ -207,30 +210,31 @@ export const TEXT: Record<Lang, Text> = {
     },
     heading: (r, m) => `What a ${EN_ONE[r]} earns in ${m === 'ru' ? 'Russia' : 'the US'}`,
     money: (n, m) => `${m === 'ru' ? '₽' : '$'}${n.toLocaleString('en-US')}`,
-    short: (n, m) => `${m === 'ru' ? '₽' : '$'}${Math.round(n / 1000)}k`,
+    short: (n, m) => `${m === 'ru' ? '₽' : '$'}${n >= 1_000_000 ? `${Math.round(n / 100_000) / 10}M` : `${Math.round(n / 1000)}k`}`,
     usual: 'Typical pay',
     range: (a, b) => `${a}–${b}`,
-    perPeriod: (p, mid) => `${p === 'month' ? 'per month' : 'per year'}. Middle of the market: ${mid}`,
+    perPeriod: (p, mid) => `${p === 'month' ? 'per month' : 'per year'}, as posted. Median: ${mid}`,
     zoneLow: 'below typical',
-    zoneUsual: 'typical',
+    zoneUsual: 'typical pay',
     zoneHigh: 'above typical',
-    scaleNote: 'Blue is what half of job posts pay. The lowest and highest 10% are left off the scale.',
+    scaleNote: 'Median: half of job posts pay more, half pay less.',
     basis: (n, months) => `From ${n} job ${plural(n, 'post', 'posts', 'posts')} with pay over ${months} months`,
-    few: 'few posts, rough figures',
     checkLabel: 'Compare your pay or an offer',
     checkPlaceholder: 'For example, 80,000',
-    checkEmpty: 'Enter an amount to see where it sits on the scale',
     verdictLow: 'Below typical',
-    verdictUsual: 'Typical',
+    verdictUsual: 'Typical pay',
     verdictHigh: 'Above typical',
     above: (p) => `more than ${p} of job posts`,
+    belowAll: 'less than every job post',
+    aboveAll: 'more than every job post',
     of: (n, total) => `${n} of${nb}${total}`,
-    you: 'you',
+    you: 'You',
     skillsTitle: (r) => `What ${EN_ONE[r]} job posts ask for`,
     colSkill: 'Skill',
+    freq: (p) => `in ${p}% of job posts`,
     colFreq: 'How often asked',
-    colPay: 'Median pay in these posts',
-    skillsNote: (min) => `“—” means fewer than ${min} posts with pay. A skill’s median is not its price: these posts differ in other ways too.`,
+    colPay: 'Median pay',
+    skillsNote: (min) => `Median pay in posts that ask for the skill. “—” means fewer than ${min} such posts with pay. Pay depends on more than one skill.`,
     skill: (name) => SKILL_EN[name] ?? name,
     meaning: (name) => SKILL_MEANING[name]?.en ?? '',
     updated: (iso) => `Updated ${new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'Europe/Moscow' })}`,

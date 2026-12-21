@@ -4,14 +4,14 @@
 .logo{font-size:20px;font-weight:700;letter-spacing:-.01em}
 .page h1{font-size:clamp(24px,3.4vw,32px);font-weight:700;line-height:1.15;letter-spacing:-.01em}
 .page h2{font-size:24px;font-weight:700;line-height:1.2;letter-spacing:-.01em}
-.page button:focus-visible,.page a:focus-visible,.page select:focus-visible,.page input:focus-visible{outline:3px solid var(--me);outline-offset:2px}
+.page button:focus-visible,.page a:focus-visible,.page select:focus-visible,.page input:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
 
 .segment{display:inline-flex;background:var(--soft);border-radius:12px;padding:4px}
 .segment button,.segment a{display:flex;align-items:center;min-height:40px;padding:0 14px;border-radius:9px;white-space:nowrap}
 .segment [aria-pressed=true],.segment [aria-current=page]{background:var(--blue);color:#fff}
 .controls{display:flex;flex-wrap:wrap;gap:12px;padding-block:12px 40px}
 .select{position:relative;display:inline-flex}
-.select select{appearance:none;min-height:48px;padding:0 46px 0 16px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:700}
+.select select{appearance:none;min-width:270px;min-height:48px;padding:0 46px 0 16px;border:1px solid var(--line);border-radius:12px;background:#fff;font-weight:700}
 .select::after{content:"";position:absolute;right:20px;top:17px;width:9px;height:9px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
 
 .usualLabel{margin-top:28px;color:var(--mut);font-size:17px}
@@ -19,7 +19,7 @@
 .sub{font-size:18px;margin-top:8px}
 .note{color:var(--mut);font-size:15px;margin-top:10px}
 
-.range{margin-top:56px}
+.range{margin-top:44px}
 .zones{display:flex;height:22px;font-size:14px;color:var(--mut)}
 .zones span{display:block;text-align:center;white-space:nowrap;overflow:hidden}
 .zones .usualZone{color:var(--blue)}
@@ -29,7 +29,7 @@
 .high{background:var(--c1);border-radius:0 8px 8px 0}
 .usual{background:var(--blue)}
 .mid{width:3px;margin-left:-1.5px;background:#fff}
-.you{position:absolute;top:-36px;bottom:-10px;width:0;border-left:3px solid var(--me);margin-left:-1.5px}
+.you{position:absolute;top:-14px;bottom:-10px;width:0;border-left:3px solid var(--me);margin-left:-1.5px}
 .you em{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-style:normal;font-size:13px;color:#fff;background:var(--me);border-radius:6px;padding:0 6px;line-height:20px}
 .values{position:relative;height:24px;margin-top:8px;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
 .values span{position:absolute;top:0;white-space:nowrap;transform:translateX(-50%)}
@@ -54,13 +54,12 @@
 
 .skills{margin-top:72px}
 .table{margin-top:18px}
-.head,.row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 200px;gap:20px;align-items:center}
+.head,.row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr) 200px;gap:20px;align-items:center}
 .head{font-size:13px;color:var(--mut);padding-bottom:8px;border-bottom:1px solid var(--line)}
 .head span:last-child{text-align:right}
 .row{min-height:68px;padding-block:10px;border-bottom:1px solid var(--line)}
 .name{display:flex;flex-direction:column}
 .name small{color:var(--mut);font-size:14px;line-height:1.35;margin-top:2px}
-.freq{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:12px;align-items:center}
 .track{display:block;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
 .track i{display:block;height:100%;border-radius:4px;background:var(--c2)}
 .num{text-align:right;font-variant-numeric:tabular-nums}
@@ -75,9 +74,18 @@
   .select,.select select{width:100%}
   .skills{margin-top:56px}
   .head{grid-template-columns:minmax(0,1fr) auto;}
-  .head span:nth-child(2){grid-column:1/-1;grid-row:2}
   .row{grid-template-columns:minmax(0,1fr) auto;gap:6px 14px}
-  .freq{grid-column:1/-1;grid-row:2}
   .input,.input input{width:100%}
   .few{display:block;margin-left:0}
+}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px;color:var(--mut);list-style:none;padding:0}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend li::before{content:"";width:14px;height:10px;border-radius:3px;background:var(--c1)}
+.legend li[data-z=usual]::before{background:var(--blue)}
+.freq{color:var(--mut)}
+@media (max-width:760px){
+  .verdict{min-height:84px;align-content:flex-start}
+  .head span:nth-child(2){display:none}
+  .row .freq{grid-column:1;grid-row:2;font-size:14px}
 }
