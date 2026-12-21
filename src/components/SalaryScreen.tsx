@@ -18,6 +18,8 @@ const KEYS = ['copywriter', 'editor', 'ux-editor', 'content-marketer', 'technica
 const EMPTY: ProfessionData = { vacancies: 0, pay: [], skills: [], needs: [], levels: [] }
 type Period = 'month' | 'year'
 const OWN_PERIOD: Record<MarketKey, Period> = { ru: 'month', us: 'year' }
+/** Уровни (джуниор, мидл, сеньор) скрыты: 18.12 Дина просила уровни не предлагать, ядро — навыки. */
+const SHOW_LEVELS = false
 /** У профессии без зарплат показываем, сколько платят в соседних. */
 const NEAR: Record<string, string[]> = { 'ux-editor': ['technical-writer', 'editor', 'copywriter'] }
 
@@ -50,22 +52,25 @@ function DotScale({ pay, amount, onChange, label, short, spoken }: { pay: number
   const inner = Math.max(0, width - PAD * 2)
   const x = (v: number) => PAD + (Math.min(v, max) / max) * inner
 
-  // Ширину столбика берём круглой (границы на 5, 10, 25 тыс.), в столбике точки могут стоять
-  // в несколько рядов. Из вариантов выбираем тот, где точки крупнее всего.
+  // Каждая точка стоит у своей суммы: столбик шириной в одну точку, равные суммы
+  // встают друг на друга. Берём самые крупные точки, при которых высокий столбик
+  // помещается по высоте (раньше точки сводились в столбики по 25 тыс., и 30 000 ₽
+  // стояли там же, где 40 000 ₽ — замечание Дины 21.12).
   const layout = useMemo(() => {
     let best = { r: 0, per: 1, bin: 0, cols: [] as number[][] }
     if (inner === 0) return best
-    for (const parts of [2, 4, 5, 10]) {
-      const cols = columns(pay, max, (ticks.length - 1) * parts)
-      const bin = inner / cols.length
+    for (let r = 7; r >= 1.5; r -= 0.5) {
+      const size = r * 2 + 1
+      const n = Math.max(1, Math.floor(inner / size))
+      const cols = columns(pay, max, n)
       const tallest = Math.max(1, ...cols.map((c) => c.length))
-      for (let per = 1; per <= 8; per++) {
-        const r = Math.min(7, (bin * 0.88) / per / 2 - 0.5, (H - 12) / Math.ceil(tallest / per) / 2 - 0.5)
-        if (r > best.r) best = { r, per, bin, cols }
+      if (tallest * size <= H - 12 || r === 1.5) {
+        best = { r, per: 1, bin: inner / n, cols }
+        break
       }
     }
     return best
-  }, [pay, max, inner, ticks])
+  }, [pay, max, inner])
   const size = layout.r * 2 + 1
 
   const every = width > 0 && width < 480 && ticks.length > 5 ? 2 : 1
@@ -291,7 +296,7 @@ export function SalaryScreen({ lang }: { lang: Lang }) {
           </section>
         )}
 
-        {d.levels.length >= 2 && (
+        {SHOW_LEVELS && d.levels.length >= 2 && (
           <section className={s.levels}>
             <h2>{t.levels}</h2>
             <Bars rows={d.levels.map((l) => ({ key: l.band, name: t.bands[l.band], value: l.median, text: money(l.median) }))} />
