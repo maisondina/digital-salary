@@ -1,0 +1,29 @@
+# ВРЕМЕННЫЙ: пересобирает данные экрана в рабочей ветке ui/v6 (в облаке нет ключа базы).
+# Перед слиянием в main удалить.
+name: Данные для рабочей ветки
+on:
+  push:
+    branches: ['ui/v6']
+    paths: ['src/scripts/buildScreen.ts', '.github/workflows/preview-data.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx tsx src/scripts/buildScreen.ts
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/data/screen.json
+          git diff --cached --quiet || { git commit -m "Данные экрана для рабочей ветки"; git push; }

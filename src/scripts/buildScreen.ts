@@ -37,6 +37,8 @@ const WINDOW_DAYS = 365
 const TOP_SKILLS = 9
 /** Уровень показываем, только если по нему набралось столько зарплат. */
 const MIN_LEVEL = 10
+/** Середину зарплат по навыку показываем, только если набралось столько зарплат. */
+const MIN_SKILL_PAY = 10
 
 const PROFESSIONS: Record<string, { key: string; self: string[] }> = {
   'Копирайтер': { key: 'copywriter', self: ['Копирайтинг'] },
@@ -93,7 +95,13 @@ function build(vacancies: RawVacancy[], self: string[], market: MarketKey): Prof
     return { band, median: median(xs), count: xs.length }
   }).filter((l) => l.count >= MIN_LEVEL)
 
-  return { vacancies: kept.length, pay, skills: top.map(([name, count]) => ({ name, count })), needs, levels }
+  // Середина зарплат в вакансиях, где навык упомянут. Это описание рынка, а не цена навыка:
+  // такие вакансии могут отличаться и другим (уровнем, компанией). Показываем от MIN_SKILL_PAY зарплат.
+  const skills = top.map(([name, count]) => {
+    const xs = kept.flatMap((v, i) => (sets[i].has(name) ? [point(v)] : [])).filter((x): x is number => x !== null)
+    return { name, count, payMedian: xs.length >= MIN_SKILL_PAY ? median(xs) : null, payCount: xs.length }
+  })
+  return { vacancies: kept.length, pay, skills, needs, levels }
 }
 
 async function main() {

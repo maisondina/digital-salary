@@ -9,7 +9,7 @@ export interface ProfessionData {
   /** Зарплаты по возрастанию: Россия — рубли в месяц, США — доллары в год. */
   pay: number[]
   /** Навыки по убыванию спроса; count — в скольких вакансиях встречается. */
-  skills: Array<{ name: string; count: number }>
+  skills: Array<{ name: string; count: number; payMedian?: number | null; payCount?: number }>
   /** Навыки каждой вакансии номерами из skills; −1 — нужен навык вне списка. */
   needs: number[][]
   levels: Array<{ band: Band; median: number; count: number }>
