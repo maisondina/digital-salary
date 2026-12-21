@@ -1,0 +1,43 @@
+# Раз в неделю пересчитывает цифры сайта по накопленным вакансиям.
+# Проверка не прошла — ничего не публикуем, на сайте остаются прежние цифры.
+name: Обновление цифр на сайте
+
+on:
+  schedule:
+    - cron: '0 15 * * 1' # понедельник, 18:00 по Москве: утренний сбор уже закончен
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Пересчёт
+        run: npx tsx src/scripts/buildScreen.ts
+      - name: Проверка данных, кода и сборки
+        run: npx tsx src/scripts/checkScreen.ts && npx tsc --noEmit -p . && npx vitest run && npm run build
+      - name: Публикация
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/data/screen.json
+          if git diff --cached --quiet; then echo "Нового нет"; exit 0; fi
+          git commit -m "Данные: еженедельное обновление"
+          git push

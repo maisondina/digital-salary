@@ -29,41 +29,37 @@ export default function AboutPageEn() {
         <article className="bg-white border rounded-2xl p-6 md:p-10">
           <h1 className="text-3xl font-semibold text-gray-900">How we calculate</h1>
           <p className="mt-3 text-lg text-gray-600">
-            The calculator shows what digital specialists are paid and which skills make a difference. The figures come from real job postings, not surveys.
+            The calculator shows what digital specialists are paid and which skills employers ask for. The figures come from real job postings, not surveys.
           </p>
 
           <Section title="What you see">
-            <p>The market range: the lower quarter, the middle and the upper quarter of pay in postings for the role. Half of all postings pay between the outer figures.</p>
+            <p>The pay scale: one dot is one posting. Move the slider to see what share of postings pay less than the amount you picked. It starts at the median.</p>
             <p>
-              Skills: how often employers ask for each one and whether it changes pay. We only show a premium when it passes our check. For every other skill we say so: no proven effect on pay.
+              Skills: the most requested come first. Tick yours and the calculator counts the postings where you know everything the employer lists. Next to it you see which skill would add the most postings.
             </p>
           </Section>
 
           <Section title="Where the data comes from">
             <p>
-              Hirify, Himalayas and company career pages on Greenhouse, Lever and Ashby. New postings are collected every day. We use postings in US dollars only and annual pay, so that markets with different currencies are not mixed into one figure.
+              Hirify, Himalayas and company career pages on Greenhouse, Lever and Ashby. New postings are collected every day, and the figures here are updated weekly from the last 12 months. Russia and the US are counted separately and never mixed. Russian postings usually state monthly pay and US ones annual pay; you can switch between the two.
             </p>
             <p>We identify the role from the job title. When a title is ambiguous, we leave the posting out rather than mix in someone else&apos;s pay.</p>
           </Section>
 
           <Section title="How one posting becomes one number">
             <p>We take the midpoint of the posted range, or the single figure if only one is given. If the posting doesn&apos;t say whether pay is hourly, monthly or annual and the amount doesn&apos;t make it clear, we leave it out.</p>
-            <p>Wide ranges stay in: large companies often post one range for several locations. Such postings simply carry less weight.</p>
+            <p>Wide ranges stay in: large companies often post one range for several locations.</p>
           </Section>
 
-          <Section title="How we check a skill premium">
+          <Section title="Why we don't put a price on a skill">
             <p>
-              We compare postings for the same role and level, with and without the skill. We test dozens of skills at once, and with that many tests a couple of them will always show a gap by chance. So the bar is strict: the gap must hold after correcting for the number of tests, and the skill must appear in postings from at least 15 employers.
+              An honest price for a skill needs hundreds of postings for one role at one level. We don&apos;t have that many yet, so any gap in pay could be chance. We show what we can count exactly: how many postings ask for a skill and how many of them fit you.
             </p>
-            <p>
-              &ldquo;Postings that ask for this skill pay 20% more&rdquo; describes how the market values the requirement. It isn&apos;t a promised raise: pay also depends on experience, the company and negotiation.
-            </p>
-            <p>Premiums for different skills are multiplied, not added up in dollars: adding them inflates the total.</p>
           </Section>
 
           <Section title="What the calculator doesn't know">
             <p>
-              A posting shows what is offered, not what is finally paid. Many postings carry no country, so &ldquo;USD&rdquo; mixes US roles with remote roles paid in dollars. Figures are based on postings that publish pay, which are more common in US states with pay transparency laws.
+              A posting shows what is offered, not what is finally paid. Russian postings usually state pay after tax, US ones before tax. US figures are based on postings that publish pay, which are more common in US states with pay transparency laws. We have no data for August to October 2026.
             </p>
           </Section>
 
